@@ -140,7 +140,7 @@ async function updateQuantity(cartItemID, changeInQuantity) {
 }
 
 async function select(){
-    const [result] = await db.query(`SELECT * FROM user`);
+    const [result] = await db.query(`SELECT * FROM users`);
     return result;
 }
 
@@ -171,6 +171,6 @@ app.post('/login', (req, res) => {
 //     res.status(404).sendFile(path.join(__dirname, 'views', '404.html'));
 // });
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server running at http://localhost:${PORT}/`);
 });
