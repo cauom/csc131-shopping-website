@@ -69,7 +69,7 @@ async function addUser(email, password) {
         await db.query(`INSERT INTO users (email, password) VALUES (?, ?)`, [email, hashPassword]);
         return true
     } catch(err) {
-        return false
+        return err
     }
     
 }
