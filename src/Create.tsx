@@ -1,10 +1,10 @@
 import "./Login.css"
 import axios from 'axios'
-// import { useNavigate } from "react-router-dom"
+import { useNavigate } from "react-router-dom"
 
 export default function Login() {
 
-    // const navigate = useNavigate();
+    const navigate = useNavigate();
     
     return (
     <>
@@ -20,6 +20,9 @@ export default function Login() {
                     axios.post("https://csc131-shopping-website-production.up.railway.app/create", {email, password})
                     .then(response => {
                         console.log(response)
+                        if (response.data === true) {
+                            navigate('/')
+                        }
                     })
                     .catch(err => {
                         console.log(err)
