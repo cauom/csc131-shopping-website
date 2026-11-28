@@ -11,9 +11,9 @@ const PORT = process.env.PORT || 3000;
 
 app.use(cors({
     origin: [
-        // "http://localhost:5173",
-        // "http://localhost:5173/login",
-        // "http://localhost:5173/create",
+        "http://localhost:5173",
+        "http://localhost:5173/login",
+        "http://localhost:5173/create",
         "https://main.d1cn8qvc5511t6.amplifyapp.com",
         "https://main.d1cn8qvc5511t6.amplifyapp.com/login",
         "https://main.d1cn8qvc5511t6.amplifyapp.com/create"
@@ -158,13 +158,13 @@ app.post('/login', (req, res) => {
     })
 })
 
-// app.post('/create', (req, res) => {
-//     const {email, password} = req.body;
-//     addUser(email, password)
-//     .then(data => {
-//         res.json(data)
-//     })
-// })
+app.post('/create', (req, res) => {
+    const {email, password} = req.body;
+    addUser(email, password)
+    .then(data => {
+        res.json(data)
+    })
+})
 
 // // Catch-all route for handling 404 errors
 // app.use((req, res, next) => {
