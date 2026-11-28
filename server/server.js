@@ -11,10 +11,12 @@ const PORT = process.env.PORT || 3000;
 
 app.use(cors({
     origin: [
-        // "http://localhost:5173",
-        // "http://localhost:5173/login",
+        "http://localhost:5173",
+        "http://localhost:5173/login",
+        "http://localhost:5173/create",
         "https://main.d1cn8qvc5511t6.amplifyapp.com",
-        "https://main.d1cn8qvc5511t6.amplifyapp.com/login"
+        "https://main.d1cn8qvc5511t6.amplifyapp.com/login",
+        "https://main.d1cn8qvc5511t6.amplifyapp.com/create"
     ]
 }))
 
@@ -60,18 +62,23 @@ const db = sql.createPool({
 })
 
 // This function adds a user's credential into the table "User"
-async function addUser(user) {
-    // The 8 question marks are parameters for the query and each element
-    // in "user" variable are passed as an argument in respective order
-    await db.query(`INSERT INTO account VALUES (?, ?)`, user);
-    console.log("Account Created!");
+async function addUser(email, password) {
+
+    const hashPassword = bcrypt.hashSync(password, 0)
+    try {
+        await db.query(`INSERT INTO users (email, password) VALUES (?, ?)`, [email, hashPassword]);
+        return true
+    } catch(err) {
+        return false
+    }
+    
 }
 
 // This function verifies the user's email and password
 async function verifyUser(inputEmail, inputPassword) {
     // The query returns an email and password
     // result variable contains an object with email and password -> [{email: "", password: ""}]
-    const [result] = await db.query(`SELECT email, password FROM account WHERE email = "${inputEmail}"`);
+    const [result] = await db.query(`SELECT email, password FROM users WHERE email = "${inputEmail}"`);
     // Check if email exists or not
     if (result[0] == undefined) {
         return false;
@@ -148,6 +155,14 @@ app.post('/login', (req, res) => {
     verifyUser(email, password)
     .then(data => {
         res.json({isVerified: data})
+    })
+})
+
+app.post('/create', (req, res) => {
+    const {email, password} = req.body;
+    addUser(email, password)
+    .then(data => {
+        res.json(data)
     })
 })
 
