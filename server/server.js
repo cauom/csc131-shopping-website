@@ -158,13 +158,13 @@ app.post('/login', (req, res) => {
     })
 })
 
-app.post('/create', (req, res) => {
-    const {email, password} = req.body;
-    addUser(email, password)
-    .then(data => {
-        res.json(data)
-    })
-})
+// app.post('/create', (req, res) => {
+//     const {email, password} = req.body;
+//     addUser(email, password)
+//     .then(data => {
+//         res.json(data)
+//     })
+// })
 
 // // Catch-all route for handling 404 errors
 // app.use((req, res, next) => {
