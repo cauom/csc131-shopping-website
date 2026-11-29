@@ -78,7 +78,7 @@ function App() {
       </div>
 
       <div style={{display:"flex", flexWrap:"wrap", justifyContent:"center", gap:"99px", marginTop:"60px"}}>
-        {shown.map((p) => <Product key={p.id} image={heroImg} name={p.name} price={p.price} category={p.category} stock={p.stock}/>)}
+        {shown.map((p) => <Product key={p.id} id={p.id} image={heroImg} name={p.name} price={p.price} category={p.category} stock={p.stock}/>)}
         {shown.length == 0 && <p>No products found.</p>}
       </div>
 
