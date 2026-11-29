@@ -4,8 +4,6 @@ import './App.css'
 import './Product.css'
 import Product from './Product';
 
-// CAUOM WORK / EDITS
-
 // For the db testing
 import type { Schema } from "../amplify/data/resource";
 import { generateClient } from "aws-amplify/data";
@@ -37,8 +35,6 @@ function App() {
   //   .then(response => response.json())
   //   .then(data => setTitle(data))
   // })
-
-// CAUOM WORK / EDITS
 
   return (
     <main>
@@ -78,7 +74,7 @@ function App() {
       </div>
 
       <div style={{display:"flex", flexWrap:"wrap", justifyContent:"center", gap:"99px", marginTop:"60px"}}>
-        {shown.map((p) => <Product key={p.id} image={heroImg} name={p.name} price={p.price} category={p.category} stock={p.stock}/>)}
+        {shown.map((p) => <Product key={p.id} image={p.image_url ?? heroImg} name={p.name} price={p.price} category={p.category} stock={p.stock}/>)}
         {shown.length == 0 && <p>No products found.</p>}
       </div>
 
