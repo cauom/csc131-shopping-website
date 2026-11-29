@@ -77,9 +77,11 @@ function App() {
         <input onChange={(e) => setSearch(e.target.value)} id='yolo' type='search' placeholder='Search' style={{width:'25%', border:'2px solid black', borderRadius:'20px', padding:'8px'}}></input>
       </div>
 
-      <div style={{display:"flex", flexDirection:"row", flexWrap:"wrap", justifyContent:"center", gap:"99px", marginTop:"60px"}}>
-        {shown.map((p) => <Product key={p.id} image={heroImg} name={p.name} price={p.price} category={p.category} stock={p.stock}/>)}
-        {shown.length == 0 && <p>No products found.</p>}
+      <div style={{display:"flex", justifyContent:"center"}}>
+        <div style={{display:"flex", flexWrap:"wrap", gap:"99px", marginTop:"60px", width:"fit-content"}}>
+          {shown.map((p) => <Product key={p.id} image={heroImg} name={p.name} price={p.price} category={p.category} stock={p.stock}/>)}
+          {shown.length == 0 && <p>No products found.</p>}
+        </div>
       </div>
 
     </main>
