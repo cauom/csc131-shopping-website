@@ -9,17 +9,15 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 
+
 app.use(cors({
     origin: [
         "http://localhost:5173",
-        "http://localhost:5173/login",
-        "http://localhost:5173/create",
-        "https://main.d1cn8qvc5511t6.amplifyapp.com",
-        "https://main.d1cn8qvc5511t6.amplifyapp.com/login",
-        "https://main.d1cn8qvc5511t6.amplifyapp.com/create",
-        "https://main.d1cn8qvc5511t6.amplifyapp.com/cart",
-    ]
-}))
+        "https://main.d1cn8qvc5511t6.amplifyapp.com"
+    ],
+    credentials: true
+}));
+
 
 app.use(express.json())
 
@@ -44,6 +42,9 @@ const host = "localhost";
 const databaseUser = "root";
 const databasePassword = "Fryingpan7#yolo";
 const databaseName = "shop";
+// these 2 are going to be used for session authentication
+const session = require('express-session');
+const MySQLStore = require('express-mysql-session')(session);
 
 // Create connection to a local database
 // createPool() allows the code to run multiple connections simultaneously
@@ -55,12 +56,41 @@ const databaseName = "shop";
 // });
 
 const db = sql.createPool({
-    host:"database-1.cpmyaqi484tz.us-east-2.rds.amazonaws.com",
-    user:"admin",
-    password:"Toastytito",
-    database:"shop",
+    host: "database-1.cpmyaqi484tz.us-east-2.rds.amazonaws.com",
+    user: "admin",
+    password: "Toastytito",
+    database: "shop",
     port: 3306
 })
+
+
+// Railway runs behind a reverse proxy
+if (process.env.NODE_ENV === "production") {
+    app.set("trust proxy", 1);
+}
+
+// this will reuse our existing MySQL connection pool
+const sessionStore = new MySQLStore({
+    createDatabaseTable: true
+}, db);
+
+// this configures session management
+app.use(session({
+    name: "shop.sid",
+    secret: "csc131-local-testing-session-secret-change-before-deploy",
+    store: sessionStore,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: process.env.NODE_ENV === "production"
+            ? "none"
+            : "lax",
+        maxAge: 1000 * 60 * 60 * 24
+    }
+}));
+
 
 // This function adds a user's credential into the table "User"
 async function addUser(firstName, lastName, email, password) {
@@ -69,17 +99,17 @@ async function addUser(firstName, lastName, email, password) {
     try {
         await db.query(`INSERT INTO user (first_name, last_name, email, password) VALUES (?, ?, ?, ?)`, [firstName, lastName, email, hashPassword]);
         return true
-    } catch(err) {
+    } catch (err) {
         return err
     }
-    
+
 }
 
 // This function verifies the user's email and password
 async function verifyUser(inputEmail, inputPassword) {
     // The query returns an email and password
     // result variable contains an object with email and password -> [{email: "", password: ""}]
-    const [result] = await db.query(`SELECT email, password FROM user WHERE email = "${inputEmail}"`);
+    const [result] = await db.query("SELECT email, password FROM user WHERE email = ?", [inputEmail]);
     // Check if email exists or not
     if (result[0] == undefined) {
         return false;
@@ -118,7 +148,7 @@ async function updateQuantity(cartItemID, changeInQuantity) {
     // Get the value of the stock from the table "product"
     const [productResult] = await db.query("SELECT stock FROM product WHERE product_id = ?", productID);
     const stock = productResult[0].stock;
-    
+
     // Check if there is enough stock quantity
     if (stock < changeInQuantity) {
         console.error("Not enough stock available");
@@ -127,7 +157,7 @@ async function updateQuantity(cartItemID, changeInQuantity) {
     // Check the amount of new quantity in cart before updating the amount
     // If the new amount of quantity in cart is less than or equal to zero
     // run a query to remove the row that contains that same cart item ID from Table "cart_item"
-    else if (newQuantityInCart <= 0){
+    else if (newQuantityInCart <= 0) {
         await db.query(`DELETE FROM cart_item WHERE cart_item_id = ${cartItemID}`);
         console.log(`Product with cart item ID ${cartItemID} has been removed from Cart Item table`)
     }
@@ -140,7 +170,7 @@ async function updateQuantity(cartItemID, changeInQuantity) {
     await db.query("UPDATE product SET stock = ? WHERE product_id = ?", [stock - changeInQuantity, productID]);
 }
 
-async function select(email){
+async function select(email) {
     const [result] = await db.query(`SELECT first_name FROM user WHERE email = ?`, email);
     return result;
 }
@@ -151,34 +181,90 @@ app.get('/', (req, res) => {
     })
 })
 
+
 app.post('/login', async (req, res) => {
-    const {email, password} = req.body;
+    const { email, password } = req.body;
 
-    const isVerified = await verifyUser(email, password)
+    try {
+        // Verify the user's login credentials
+        const isVerified = await verifyUser(email, password);
 
-    if (!isVerified) {
-        res.status(400).json({isVerified: false, message: "Incorrect email or password"})
-        return
+        if (!isVerified) {
+            return res.status(400).json({
+                isVerified: false,
+                message: "Incorrect email or password"
+            });
+        }
+
+        // Retrieve the user's ID and name from MySQL
+        const [result] = await db.query(
+            "SELECT user_id, first_name FROM user WHERE email = ?",
+            [email]
+        );
+
+        const user = result[0];
+
+        // Create a new session after successful authentication
+        req.session.regenerate((err) => {
+            if (err) {
+                console.error("Session error:", err);
+                return res.status(500).json({
+                    error: "Failed to create session"
+                });
+            }
+
+            // Store the authenticated user ID in the session
+            req.session.userID = user.user_id;
+
+            req.session.save((err) => {
+                if (err) {
+                    console.error("Session save error:", err);
+                    return res.status(500).json({
+                        error: "Failed to save session"
+                    });
+                }
+
+                res.json({
+                    isVerified: true,
+                    first_name: user.first_name,
+                    user_id: user.user_id
+                });
+            });
+        });
+
+    } catch (err) {
+        console.error("Login error:", err);
+        res.status(500).json({
+            error: "Login failed"
+        });
     }
+});
 
-    const result = await select(email)
-    const first_name = result[0]?.first_name
-
-    res.json({isVerified: true, first_name: first_name})
-})
 
 app.post('/create', (req, res) => {
-    const {firstName, lastName, email, password} = req.body;
+    const { firstName, lastName, email, password } = req.body;
     addUser(firstName, lastName, email, password)
-    .then(data => {
-        res.json(data)
-    })
+        .then(data => {
+            res.json(data)
+        })
 })
 
 
-app.get('/api/cart', async (req, res) => {
-    // Temporary test user until authentication is integrated
-    const userID = 1;
+// this function wil check whether the user has an authenticated session before allowing any access.
+function requireAuth(req, res, next) {
+    if (!req.session?.userID) {
+        return res.status(401).json({
+            error: "Not authenticated"
+        });
+    }
+
+    next();
+}
+
+
+app.get('/api/cart', requireAuth, async (req, res) => {
+    // now uses session id
+    const userID = req.session.userID;
 
     try {
         // Find the cart belonging to this user
@@ -219,9 +305,9 @@ app.get('/api/cart', async (req, res) => {
 });
 
 
-app.post('/api/cart', async (req, res) => {
-    // Temporary test user (replace with authentication later)
-    const userID = 1;
+app.post('/api/cart', requireAuth, async (req, res) => {
+    // now uses session id
+    const userID = req.session.userID;
     const { productID, quantity = 1 } = req.body || {};
 
     // Check that the supplied values are valid integers
@@ -322,9 +408,9 @@ app.post('/api/cart', async (req, res) => {
 });
 
 
-app.patch('/api/cart/:productID', async (req, res) => {
-    // Temporary user for local testing
-    const userID = 1;
+app.patch('/api/cart/:productID', requireAuth, async (req, res) => {
+    // now uses session id
+    const userID = req.session.userID;
 
     const productID = Number(req.params.productID);
     const { quantity } = req.body || {};
@@ -398,9 +484,9 @@ app.patch('/api/cart/:productID', async (req, res) => {
     }
 });
 
-app.delete('/api/cart/:productID', async (req, res) => {
-    // Temporary user for local testing
-    const userID = 1;
+app.delete('/api/cart/:productID', requireAuth, async (req, res) => {
+    // now uses session id
+    const userID = req.session.userID;
     const productID = Number(req.params.productID);
 
     if (!Number.isSafeInteger(productID) || productID <= 0) {
@@ -449,6 +535,22 @@ app.delete('/api/cart/:productID', async (req, res) => {
         });
     }
 });
+
+
+
+app.get('/api/session', (req, res) => {
+    if (!req.session.userID) {
+        return res.status(401).json({
+            message: "Not logged in"
+        });
+    }
+
+    res.json({
+        message: "Session active",
+        userID: req.session.userID
+    });
+});
+
 
 
 app.listen(PORT, '0.0.0.0', () => {

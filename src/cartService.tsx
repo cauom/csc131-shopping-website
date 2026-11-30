@@ -6,7 +6,10 @@ const CART_KEY = "shopping-cart";
 // This function gets the items that are currently stored in the cart
 
 export async function getCart(): Promise<CartItem[]> {
-    const response = await fetch("http://localhost:3000/api/cart");
+    const response = await fetch("http://localhost:3000/api/cart", {
+        credentials: "include"
+    });
+
 
     if (!response.ok) {
         throw new Error("Failed to retrieve cart");
@@ -56,7 +59,10 @@ export async function removeItem(productId: string): Promise<CartItem[]> {
     // Send a DELETE request to the backend
     const response = await fetch(
         `http://localhost:3000/api/cart/${productId}`,
-        { method: "DELETE" }
+        {
+            method: "DELETE",
+            credentials: "include"
+        }
     );
 
     if (!response.ok) {
@@ -84,6 +90,7 @@ export async function updateQuantity(
         `http://localhost:3000/api/cart/${productId}`,
         {
             method: "PATCH",
+            credentials: "include",
             headers: {
                 "Content-Type": "application/json"
             },
