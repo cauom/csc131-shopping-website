@@ -20,11 +20,6 @@ export default function Navbar() {
             <nav id="nav-bar">
                 <ul id="nav-menu">
                     <Link to="/"><li>Home</li></Link>
-<<<<<<< HEAD
-                    <Link to="/login"><li>Login</li></Link>
-                    <Link to="/create"><li>Create</li></Link>
-                    <Link to="/cart"><li>Cart</li></Link>
-=======
                     {name ?
                         <>
                             <Link to="/profile"><li>{name}</li></Link>
@@ -36,7 +31,7 @@ export default function Navbar() {
                             <Link to="/create"><li>Create</li></Link>
                         </>
                     }
->>>>>>> origin/main
+                    <Link to="/cart"><li>Cart</li></Link>
                 </ul>
             </nav>
 
@@ -45,11 +40,8 @@ export default function Navbar() {
                 <Route path="/" element={<App/>} />
                 <Route path="/login" element={<Login/>}/>
                 <Route path="/create" element={<Create/>}/>
-<<<<<<< HEAD
                 <Route path="/cart" element={<Cart/>}/>
-=======
                 <Route path="/profile" element={""}/>
->>>>>>> origin/main
             </Routes>
 
         </BrowserRouter>
