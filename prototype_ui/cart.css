@@ -1,0 +1,149 @@
+.cart-card {
+    max-width: 760px;
+}
+
+.cart-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.cart-count,
+.item-category {
+    color: #6b7280;
+}
+
+.cart-items {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid #e5e7eb;
+    list-style: none;
+}
+
+.cart-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.item-details {
+    flex: 1;
+}
+
+.item-details h2 {
+    margin: 0 0 6px;
+    font-size: 17px;
+}
+
+.item-category,
+.item-unit-price,
+.item-stock {
+    margin: 0;
+    font-size: 14px;
+}
+
+.item-unit-price,
+.item-stock {
+    margin-top: 6px;
+    color: #6b7280;
+}
+
+.item-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.quantity-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.quantity-button {
+    width: 32px;
+    height: 32px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #1f2937;
+    font: inherit;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.quantity-button:hover:not(:disabled),
+.remove-button:hover {
+    background-color: #f3f4f6;
+}
+
+.quantity-button:disabled {
+    color: #9ca3af;
+    cursor: not-allowed;
+}
+
+.quantity-value {
+    min-width: 20px;
+    text-align: center;
+}
+
+.item-line-price {
+    margin: 0;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.remove-button {
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #b91c1c;
+    font: inherit;
+    cursor: pointer;
+}
+
+.cart-summary {
+    display: grid;
+    gap: 12px;
+    max-width: 320px;
+    margin: 24px 0 0 auto;
+}
+
+.cart-summary[hidden] {
+    display: none;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.summary-total {
+    padding-top: 12px;
+    border-top: 1px solid #e5e7eb;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.checkout-link {
+    display: block;
+    margin-top: 8px;
+    padding: 12px;
+    border-radius: 6px;
+    background-color: #2563eb;
+    color: #ffffff;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+}
+
+.checkout-link:hover {
+    background-color: #1d4ed8;
+}
+
