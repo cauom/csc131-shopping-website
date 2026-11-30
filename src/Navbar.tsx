@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route, Link } from "react-router-dom"
 import App from "./App.tsx";
 import Login from './Login.tsx'
 import Create from './Create.tsx'
+import Orders from './Orders.tsx'
 import './Navbar.css'
 
 export default function Navbar() {
@@ -13,6 +14,7 @@ export default function Navbar() {
                     <Link to="/"><li>Home</li></Link>
                     <Link to="/login"><li>Login</li></Link>
                     <Link to="/create"><li>Create</li></Link>
+                    <Link to="/orders"><li>Orders</li></Link>
                 </ul>
             </nav>
 
@@ -21,6 +23,7 @@ export default function Navbar() {
                 <Route path="/" element={<App/>} />
                 <Route path="/login" element={<Login/>}/>
                 <Route path="/create" element={<Create/>}/>
+                <Route path="/orders" element={<Orders/>}/>
             </Routes>
 
         </BrowserRouter>
