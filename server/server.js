@@ -536,6 +536,30 @@ app.delete('/api/cart/:productID', requireAuth, async (req, res) => {
     }
 });
 
+// endpoint for logging out
+app.post('/logout', (req, res) => {
+    req.session.destroy((err) => {
+        if (err) {
+            console.error("Logout error:", err);
+            return res.status(500).json({
+                error: "Failed to log out"
+            });
+        }
+
+        res.clearCookie("shop.sid", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: process.env.NODE_ENV === "production"
+                ? "none"
+                : "lax",
+            path: "/"
+        });
+
+        res.json({
+            message: "Logged out successfully"
+        });
+    });
+});
 
 
 app.get('/api/session', (req, res) => {

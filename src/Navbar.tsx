@@ -14,37 +14,66 @@ export default function Navbar() {
         throw new Error("Error")
     }
     const { name, setName } = context;
+
+
+
+    async function handleLogout() {
+        try {
+            const response = await fetch("http://localhost:3000/logout", {
+                method: "POST",
+                credentials: "include"
+            });
+
+            if (!response.ok) {
+                throw new Error("Logout failed");
+            }
+
+            // Clear frontend login information
+            setName("");
+
+            // If your updated Root.tsx includes userID:
+            // setUserID(undefined);
+
+        } catch (err) {
+            console.error("Error logging out:", err);
+            alert("Logout failed. Please try again.");
+        }
+    }
+
+
+
+
     return (
         <>
-        <BrowserRouter>
-            <nav id="nav-bar">
-                <ul id="nav-menu">
-                    <Link to="/"><li>Home</li></Link>
-                    {name ?
-                        <>
-                            <Link to="/profile"><li>{name}</li></Link>
-                            <Link to="/login" onClick={() => {setName("")}}><li>Logout</li></Link>
-                        </>
-                    :
-                        <>
-                            <Link to="/login"><li>Login</li></Link>
-                            <Link to="/create"><li>Create</li></Link>
-                        </>
-                    }
-                    <Link to="/cart"><li>Cart</li></Link>
-                </ul>
-            </nav>
+            <BrowserRouter>
+                <nav id="nav-bar">
+                    <ul id="nav-menu">
+                        <Link to="/"><li>Home</li></Link>
+                        {name ?
+                            <>
+                                <Link to="/profile"><li>{name}</li></Link>
+                                <li><button type="button" onClick={handleLogout}>Logout</button></li>
+                            </>
+                            :
+                            <>
+                                <Link to="/login"><li>Login</li></Link>
+                                <Link to="/create"><li>Create</li></Link>
+                            </>
+                        }
+                        <Link to="/cart"><li>Cart</li></Link>
+                    </ul>
+                </nav>
 
 
-            <Routes>
-                <Route path="/" element={<App/>} />
-                <Route path="/login" element={<Login/>}/>
-                <Route path="/create" element={<Create/>}/>
-                <Route path="/cart" element={<Cart/>}/>
-                <Route path="/profile" element={""}/>
-            </Routes>
+                <Routes>
+                    <Route path="/" element={<App />} />
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/create" element={<Create />} />
+                    <Route path="/cart" element={<Cart />} />
+                    <Route path="/profile" element={""} />
+                </Routes>
 
-        </BrowserRouter>
+            </BrowserRouter>
         </>
     )
 }
