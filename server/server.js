@@ -82,9 +82,7 @@ app.use(session({
     cookie: {
         httpOnly: true,
         secure: true,
-        sameSite: "none"
-            ? "none"
-            : "lax",
+        sameSite: "none",
         maxAge: 1000 * 60 * 60 * 24
     }
 }));
@@ -169,9 +167,60 @@ async function updateQuantity(cartItemID, changeInQuantity) {
 }
 
 async function select(email) {
-    const [result] = await db.query(`SELECT first_name FROM user WHERE email = ?`, email);
+    const [result] = await db.query(`SELECT first_name FROM user WHERE email = ?`, [email]);
     return result;
 }
+
+// Gets a user's id and first name by their email after logging in
+// The existing select() function above is kept for the current root route.
+
+async function getOrders(userID) {
+    const [orderRows] = await db.query(`SELECT o.order_id, o.order_date, o.total_price, oi.order_item_id, oi.quantity, oi.total_price AS price_checkout, p.name AS product_name FROM user_order o JOIN order_item oi ON oi.order_id = o.order_id JOIN product p ON p.product_id = oi.product_id WHERE o.user_id = ? ORDER BY o.order_date DESC`, [userID]);
+    return orderRows;
+}
+
+async function getProducts() {
+    const [productRows] = await db.query('SELECT product_id, name, price, stock, category, image_url FROM product');
+    return productRows;
+}
+
+// Routes
+
+// gets /products and returns all the products as a JSON
+app.get('/products', async (req, res) => {
+    try {
+        const products = await getProducts()
+        res.json(products);
+    } catch (err) {
+        console.error('Error retrieving products:', err);
+        res.status(500).json({ error: 'Failed to retrieve products' });
+    }
+})
+
+// gets /orders for the logged-in user and should return that user's orders
+app.get('/orders', requireAuth, async (req, res) => {
+    try {
+        const orderRows = await getOrders(req.session.userID)
+        const orders = []; // Grouped results of orders we get
+        for (const row of orderRows) {
+            // is order in our list?
+            let order = orders.find((o) => o.orderId == row.order_id);
+
+            // if no then add it in the empty array
+            if (!order) {
+                order = { orderId: row.order_id, orderDate: row.order_date, totalPrice: Number(row.total_price), items: [] };
+                orders.push(order);
+            }
+            // adds the row's item to the order
+            order.items.push({ orderItemId: row.order_item_id, productName: row.product_name, quantity: row.quantity, priceCheckout: Number(row.price_checkout) });
+
+        }
+        res.json(orders);
+    } catch (err) {
+        console.error('Error retrieving orders:', err);
+        res.status(500).json({ error: 'Failed to retrieve orders' });
+    }
+})
 
 app.get('/', (req, res) => {
     select("joe@gmail.com").then(data => {
@@ -546,7 +595,7 @@ app.post('/logout', (req, res) => {
 
         res.clearCookie("shop.sid", {
             httpOnly: true,
-            secure: "true",
+            secure: true,
             sameSite: "none",
             path: "/"
         });
