@@ -1,53 +1,36 @@
-import type { Order, OrderItem } from "./orderTypes";
+import type { Order } from "./orderTypes";
+import { useContext, useState, useEffect} from "react";
+import { getOrders } from "./orderService";
+import { userContext } from "./Root";
 
-
-// Making the items to test
-const shoes: OrderItem = {
-    orderItemId: 1,
-    productName: "Black Shoes",
-    quantity: 1,
-    priceCheckout: 24.99
-}
-
-const headphones: OrderItem = {
-    orderItemId: 2,
-    productName: "Black Headphones",
-    quantity: 1,
-    priceCheckout: 54.99
-}
-
-const shirts: OrderItem = {
-    orderItemId: 3,
-    productName: "White Shirt",
-    quantity: 1,
-    priceCheckout: 14.99
-}
-
-// Making the orders to test
-const order1: Order = {
-    orderId: 1000,
-    orderDate: "2026-11-24",
-    totalPrice: 49.98,
-    items: [shoes] // this order has 1 item even if it's 24.99 * 2
-}
-
-const order2: Order = {
-    orderId: 1001,
-    orderDate: "2026-11-29",
-    totalPrice: 69.98,
-    items: [headphones, shirts] // this order has 2 items
-}
-
-// list of orders that the page should show
-const sampleOrders: Order[] = [order1, order2];
 
 function Orders() {
-    const orders = sampleOrders;
+
+    const context = useContext(userContext);
+
+    if (!context) {
+        throw new Error("Orders must be in userContext.Provider"); // crash if Orders isn't in the Provider
+    }
+
+    const {userID} = context;
+
+    // the list of orders that is shown on the page and starts as empty until server gets user info
+    const [orders, setOrders] = useState <Order[]>([]);
+
+    // runs once when the page opens and again when userID changes hence [userID]
+    useEffect(() => {
+        if (!userID) {
+            return; // the user not logged in so don't ask the server for any info
+        } else {
+            getOrders(userID).then((data) => setOrders(data));
+        }
+
+    }, [userID]);
 
     return (
         <>
             <h1>Order History</h1>
-
+            {/* If there are no orders then show "You have no orders." */}
             {orders.length === 0 ? (
                 <p>You have no orders.</p>
             ) : (

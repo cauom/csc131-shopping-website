@@ -13,16 +13,25 @@ export default function Navbar() {
     if (!context) {
         throw new Error("Error")
     }
-    const { name, setName } = context;
+    const { name, setName, setUserID } = context;
     return (
         <>
         <BrowserRouter>
             <nav id="nav-bar">
                 <ul id="nav-menu">
                     <Link to="/"><li>Home</li></Link>
-                    <Link to="/login"><li>Login</li></Link>
-                    <Link to="/create"><li>Create</li></Link>
-                    <Link to="/orders"><li>Orders</li></Link>
+                    {name ?
+                        <>
+                            <Link to="/profile"><li>{name}</li></Link>
+                            <Link to="/orders"><li>Orders</li></Link>
+                            <Link to="/login" onClick={() => {setName(""); setUserID(undefined)}}><li>Logout</li></Link> {/* also clears user ID when the user logs out */}
+                        </>
+                    :
+                        <>
+                            <Link to="/login"><li>Login</li></Link>
+                            <Link to="/create"><li>Create</li></Link>
+                        </>
+                    }
                 </ul>
             </nav>
 
@@ -32,6 +41,7 @@ export default function Navbar() {
                 <Route path="/login" element={<Login/>}/>
                 <Route path="/create" element={<Create/>}/>
                 <Route path="/orders" element={<Orders/>}/>
+                <Route path="/profile" element={""}/>
             </Routes>
 
         </BrowserRouter>
