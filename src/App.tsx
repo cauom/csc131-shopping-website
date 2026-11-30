@@ -3,6 +3,11 @@ import heroImg from './assets/hero.png'
 import './App.css'
 import './Product.css'
 import Product from './Product';
+import type { ProductData } from "./productTypes";
+import { getProducts } from "./productService";
+
+
+/*
 
 // For the database testing
 import type { Schema } from "../amplify/data/resource";
@@ -10,7 +15,9 @@ import { generateClient } from "aws-amplify/data";
 
 // client is created which is an object that lets us communicate with the db
 // <Schema> allows us to read models such as Todo and Product which was created and tested before integrating it.
-const client = generateClient<Schema>();
+ const client = generateClient<Schema>(); 
+ 
+*/
 
 
 // Splitting the words function logic
@@ -36,17 +43,15 @@ function splitWord(get_word: string): string[] {
 
 function App() {
   // Products loaded from db
-  const [products, setProducts] = useState<Array<Schema["Product"]["type"]>>([]);
+  const [products, setProducts] = useState<ProductData[]>([]);
   // What the user types in the search bar
   const [search, setSearch] = useState("");
   const [price, setPrice] = useState<number>(9000);
   const [category, setCategory] = useState("");
   
-  // Runs this when the page is opened and reads the Product table from the DynamoDB
+  // Runs this when the page is opened and reads the Product table from the SQL
   useEffect(() => {
-    client.models.Product.observeQuery().subscribe({
-      next: (data) => setProducts([...data.items]),
-    });
+    getProducts().then((data) => setProducts(data));
   }, []);
 
   // Is the processing logic; this keeps the products where any word in the name starts with the search text
@@ -112,7 +117,7 @@ function App() {
       </div>
 
       <div style={{display:"flex", flexWrap:"wrap", justifyContent:"center", gap:"99px", marginTop:"60px"}}>
-        {shown.map((p) => <Product key={p.id} id={p.id} image={p.image_url ?? heroImg} name={p.name} price={p.price} category={p.category} stock={p.stock}/>)}
+        {shown.map((p) => <Product key={p.product_id} id={String(p.product_id)} image={p.image_url ?? heroImg} name={p.name} price={Number(p.price)} category={p.category} stock={p.stock}/>)}
         {shown.length == 0 && <p>No products found.</p>}
       </div>
 
