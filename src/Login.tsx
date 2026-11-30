@@ -29,7 +29,7 @@ export default function Login() {
                         const email = (document.getElementById("email") as HTMLInputElement)?.value
                         const password = (document.getElementById("password") as HTMLInputElement)?.value
 
-                        axios.post("http://localhost:3000/login", { email, password }, { withCredentials: true })
+                        axios.post("https://csc131-shopping-website-production.up.railway.app/login", { email, password }, { withCredentials: true })
                             .then(response => {
                                 console.log(response.data.isVerified)
                                 if (response.data.isVerified === true) {

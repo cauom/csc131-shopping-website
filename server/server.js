@@ -65,9 +65,7 @@ const db = sql.createPool({
 
 
 // Railway runs behind a reverse proxy
-if (process.env.NODE_ENV === "production") {
-    app.set("trust proxy", 1);
-}
+app.set("trust proxy", 1);
 
 // this will reuse our existing MySQL connection pool
 const sessionStore = new MySQLStore({
@@ -83,8 +81,8 @@ app.use(session({
     saveUninitialized: false,
     cookie: {
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: process.env.NODE_ENV === "production"
+        secure: true,
+        sameSite: "none"
             ? "none"
             : "lax",
         maxAge: 1000 * 60 * 60 * 24
@@ -548,10 +546,8 @@ app.post('/logout', (req, res) => {
 
         res.clearCookie("shop.sid", {
             httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: process.env.NODE_ENV === "production"
-                ? "none"
-                : "lax",
+            secure: "true",
+            sameSite: "none",
             path: "/"
         });
 

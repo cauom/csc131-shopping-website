@@ -6,7 +6,7 @@ const CART_KEY = "shopping-cart";
 // This function gets the items that are currently stored in the cart
 
 export async function getCart(): Promise<CartItem[]> {
-    const response = await fetch("http://localhost:3000/api/cart", {
+    const response = await fetch("https://csc131-shopping-website-production.up.railway.app", {
         credentials: "include"
     });
 
@@ -58,7 +58,7 @@ export async function addItem(product: Omit<CartItem, "quantity">): Promise<Cart
 export async function removeItem(productId: string): Promise<CartItem[]> {
     // Send a DELETE request to the backend
     const response = await fetch(
-        `http://localhost:3000/api/cart/${productId}`,
+        `https://csc131-shopping-website-production.up.railway.app${productId}`,
         {
             method: "DELETE",
             credentials: "include"
@@ -87,7 +87,7 @@ export async function updateQuantity(
 
     // Send the new quantity to our MySQL backend
     const response = await fetch(
-        `http://localhost:3000/api/cart/${productId}`,
+        `https://csc131-shopping-website-production.up.railway.app${productId}`,
         {
             method: "PATCH",
             credentials: "include",

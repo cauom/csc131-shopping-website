@@ -19,7 +19,7 @@ export default function Navbar() {
 
     async function handleLogout() {
         try {
-            const response = await fetch("http://localhost:3000/logout", {
+            const response = await fetch("https://csc131-shopping-website-production.up.railway.app/logout", {
                 method: "POST",
                 credentials: "include"
             });
