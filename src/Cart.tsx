@@ -10,19 +10,19 @@ function Cart() {
         getCart().then((data) => setCart(data));
     }, []);
 
-    // Removes a product from the cart
+    // This removes a product from the cart
     async function handleRemove(productId: string) {
         const updatedCart = await removeItem(productId);
         setCart(updatedCart);
     }
 
-    // Updates the quantity of a product
+    // This updates the quantity of a product
     async function handleQuantity(productId: string, quantity: number) {
         const updatedCart = await updateQuantity(productId, quantity);
         setCart(updatedCart);
     }
 
-    // Calculates the total price of all products
+    // this calculates the total price of all products
     const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
     return (
