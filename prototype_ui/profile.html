@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="profile.css">
+</head>
+<body>
+    <script>
+        fetch('navbar.html')
+            .then(response => response.text())
+            .then(data => {
+                document.body.insertAdjacentHTML('afterbegin', data);
+            })
+    </script>
+    <main class="page-main">
+        <div class="profile-layout">
+            <section class="page-card profile-card profile-overview">
+                <div class="profile-avatar">JD</div>
+                <div>
+                    <h1>John Doe</h1>
+                    <p class="profile-intro">Manage your account details and delivery information.</p>
+                </div>
+            </section>
+
+            <section class="page-card profile-card">
+                <h2>Personal information</h2>
+                <dl class="profile-details">
+                    <div class="profile-detail">
+                        <dt>Full name</dt>
+                        <dd>John Doe</dd>
+                    </div>
+                    <div class="profile-detail">
+                        <dt>Email address</dt>
+                        <dd>john.doe@example.com</dd>
+                    </div>
+                    <div class="profile-detail">
+                        <dt>Phone number</dt>
+                        <dd>(555) 010-2048</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section class="page-card profile-card">
+                <div class="section-heading">
+                    <h2>Default delivery address</h2>
+                </div>
+                <address class="profile-address">
+                    John Doe<br>
+                    123 Sample Street<br>
+                    Sacramento, CA 95814<br>
+                    United States
+                </address>
+            </section>
+
+            <section class="page-card profile-card order-history">
+                <div class="section-heading">
+                    <h2>Recent orders</h2>
+                    <a class="profile-link" href="orders.html">View all orders</a>
+                </div>
+                <ul class="recent-order-list">
+                    <li class="recent-order">
+                        <div>
+                            <strong>Order #1042</strong>
+                            <p class="recent-order-date">November 18, 2026</p>
+                        </div>
+                        <strong>$707.98</strong>
+                    </li>
+                    <li class="recent-order">
+                        <div>
+                            <strong>Order #1038</strong>
+                            <p class="recent-order-date">November 10, 2026</p>
+                        </div>
+                        <strong>$62.50</strong>
+                    </li>
+                </ul>
+            </section>
+        </div>
+    </main>
+</body>
+</html>
