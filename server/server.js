@@ -175,6 +175,282 @@ app.post('/create', (req, res) => {
     })
 })
 
+
+app.get('/api/cart', async (req, res) => {
+    // Temporary test user until authentication is integrated
+    const userID = 1;
+
+    try {
+        // Find the cart belonging to this user
+        const [carts] = await db.query(
+            'SELECT cart_id FROM cart WHERE user_id = ?',
+            [userID]
+        );
+
+        // User does not have a cart yet
+        if (carts.length === 0) {
+            return res.json([]);
+        }
+
+        const cartID = carts[0].cart_id;
+
+        // Retrieve products and quantities from the cart
+        const [items] = await db.query(
+            `SELECT
+                ci.cart_item_id,
+                ci.product_id,
+                p.name,
+                p.price,
+                p.image_url,
+                p.stock,
+                ci.quantity
+             FROM cart_item ci
+             JOIN product p ON ci.product_id = p.product_id
+             WHERE ci.cart_id = ?`,
+            [cartID]
+        );
+
+        res.json(items);
+
+    } catch (err) {
+        console.error('Error retrieving cart:', err);
+        res.status(500).json({ error: 'Failed to retrieve cart' });
+    }
+});
+
+
+app.post('/api/cart', async (req, res) => {
+    // Temporary test user (replace with authentication later)
+    const userID = 1;
+    const { productID, quantity = 1 } = req.body || {};
+
+    // Check that the supplied values are valid integers
+    if (!Number.isSafeInteger(productID) || productID <= 0 ||
+        !Number.isSafeInteger(quantity) || quantity <= 0) {
+        return res.status(400).json({
+            error: 'Invalid product ID or quantity'
+        });
+    }
+
+    const connection = await db.getConnection();
+
+    try {
+        await connection.beginTransaction();
+
+        // 1. Check that the product exists and get its stock
+        const [products] = await connection.query(
+            'SELECT stock FROM product WHERE product_id = ? FOR UPDATE',
+            [productID]
+        );
+
+        if (products.length === 0) {
+            await connection.rollback();
+            return res.status(404).json({
+                error: 'Product not found'
+            });
+        }
+
+        // 2. Find or create a cart for this user
+        await connection.query(
+            `INSERT INTO cart (user_id)
+             VALUES (?)
+             ON DUPLICATE KEY UPDATE cart_id = cart_id`,
+            [userID]
+        );
+
+        const [carts] = await connection.query(
+            'SELECT cart_id FROM cart WHERE user_id = ?',
+            [userID]
+        );
+
+        const cartID = carts[0].cart_id;
+
+        // 3. Check if the product is already in the cart
+        const [items] = await connection.query(
+            `SELECT quantity FROM cart_item
+             WHERE cart_id = ? AND product_id = ?
+             FOR UPDATE`,
+            [cartID, productID]
+        );
+
+        const currentQuantity = items.length > 0
+            ? items[0].quantity
+            : 0;
+
+        const newQuantity = currentQuantity + quantity;
+
+        // 4. Make sure the cart quantity does not exceed stock
+        if (newQuantity > products[0].stock) {
+            await connection.rollback();
+            return res.status(400).json({
+                error: 'Not enough stock available'
+            });
+        }
+
+        // 5. Add the product or update its existing quantity
+        if (items.length > 0) {
+            await connection.query(
+                `UPDATE cart_item SET quantity = ?
+                 WHERE cart_id = ? AND product_id = ?`,
+                [newQuantity, cartID, productID]
+            );
+        } else {
+            await connection.query(
+                `INSERT INTO cart_item (cart_id, product_id, quantity)
+                 VALUES (?, ?, ?)`,
+                [cartID, productID, quantity]
+            );
+        }
+
+        await connection.commit();
+
+        res.status(200).json({
+            message: 'Product added to cart',
+            productID,
+            quantity: newQuantity
+        });
+
+    } catch (err) {
+        await connection.rollback();
+        console.error('Error adding to cart:', err);
+        res.status(500).json({
+            error: 'Failed to add product to cart'
+        });
+    } finally {
+        connection.release();
+    }
+});
+
+
+app.patch('/api/cart/:productID', async (req, res) => {
+    // Temporary user for local testing
+    const userID = 1;
+
+    const productID = Number(req.params.productID);
+    const { quantity } = req.body || {};
+
+    // Validate product ID and requested quantity
+    if (!Number.isSafeInteger(productID) || productID <= 0 ||
+        !Number.isSafeInteger(quantity) || quantity <= 0) {
+        return res.status(400).json({
+            error: 'Invalid product ID or quantity'
+        });
+    }
+
+    try {
+        // Find the user's cart
+        const [carts] = await db.query(
+            'SELECT cart_id FROM cart WHERE user_id = ?',
+            [userID]
+        );
+
+        if (carts.length === 0) {
+            return res.status(404).json({
+                error: 'Cart not found'
+            });
+        }
+
+        const cartID = carts[0].cart_id;
+
+        // Check product stock
+        const [products] = await db.query(
+            'SELECT stock FROM product WHERE product_id = ?',
+            [productID]
+        );
+
+        if (products.length === 0) {
+            return res.status(404).json({
+                error: 'Product not found'
+            });
+        }
+
+        if (quantity > products[0].stock) {
+            return res.status(400).json({
+                error: 'Not enough stock available'
+            });
+        }
+
+        // Update the quantity of an item already in the cart
+        const [result] = await db.query(
+            `UPDATE cart_item
+             SET quantity = ?
+             WHERE cart_id = ? AND product_id = ?`,
+            [quantity, cartID, productID]
+        );
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                error: 'Product is not in the cart'
+            });
+        }
+
+        res.json({
+            message: 'Cart quantity updated',
+            productID,
+            quantity
+        });
+
+    } catch (err) {
+        console.error('Error updating cart:', err);
+        res.status(500).json({
+            error: 'Failed to update cart'
+        });
+    }
+});
+
+app.delete('/api/cart/:productID', async (req, res) => {
+    // Temporary user for local testing
+    const userID = 1;
+    const productID = Number(req.params.productID);
+
+    if (!Number.isSafeInteger(productID) || productID <= 0) {
+        return res.status(400).json({
+            error: 'Invalid product ID'
+        });
+    }
+
+    try {
+        // Find the user's cart
+        const [carts] = await db.query(
+            'SELECT cart_id FROM cart WHERE user_id = ?',
+            [userID]
+        );
+
+        if (carts.length === 0) {
+            return res.status(404).json({
+                error: 'Cart not found'
+            });
+        }
+
+        const cartID = carts[0].cart_id;
+
+        // Remove the product from the cart
+        const [result] = await db.query(
+            `DELETE FROM cart_item
+             WHERE cart_id = ? AND product_id = ?`,
+            [cartID, productID]
+        );
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                error: 'Product is not in the cart'
+            });
+        }
+
+        res.json({
+            message: 'Product removed from cart',
+            productID
+        });
+
+    } catch (err) {
+        console.error('Error removing product:', err);
+        res.status(500).json({
+            error: 'Failed to remove product'
+        });
+    }
+});
+
+
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server running at http://localhost:${PORT}/`);
 });
