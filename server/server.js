@@ -151,9 +151,17 @@ async function getOrders(userID) {
     return orderRows;
 }
 
+async function getProducts() {
+    const [productRows] = await db.query ('SELECT product_id, name, price, stock, category, image_url FROM product');
+    return productRows;
+}
 
 
-// Routes
+// gets /products and returns all the products as a JSON
+app.get('/products', async (req, res) => {
+    const products = await getProducts()
+    res.json(products);
+})
 
 // gets /orders/user's id and should return x user's order
 app.get('/orders/:userID', async (req, res) => {
