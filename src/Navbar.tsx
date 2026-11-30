@@ -2,7 +2,6 @@ import { BrowserRouter, Routes, Route, Link } from "react-router-dom"
 import App from "./App.tsx";
 import Login from './Login.tsx'
 import Create from './Create.tsx'
-import Orders from './Orders.tsx'
 import './Navbar.css'
 import { useContext } from "react";
 import { userContext } from "./Root.tsx";
@@ -13,7 +12,7 @@ export default function Navbar() {
     if (!context) {
         throw new Error("Error")
     }
-    const { name, setName, setUserID } = context;
+    const { name, setName } = context;
     return (
         <>
         <BrowserRouter>
@@ -23,8 +22,7 @@ export default function Navbar() {
                     {name ?
                         <>
                             <Link to="/profile"><li>{name}</li></Link>
-                            <Link to="/orders"><li>Orders</li></Link>
-                            <Link to="/login" onClick={() => {setName(""); setUserID(undefined)}}><li>Logout</li></Link> {/* also clears user ID when the user logs out */}
+                            <Link to="/login" onClick={() => {setName("")}}><li>Logout</li></Link>
                         </>
                     :
                         <>
@@ -40,7 +38,6 @@ export default function Navbar() {
                 <Route path="/" element={<App/>} />
                 <Route path="/login" element={<Login/>}/>
                 <Route path="/create" element={<Create/>}/>
-                <Route path="/orders" element={<Orders/>}/>
                 <Route path="/profile" element={""}/>
             </Routes>
 

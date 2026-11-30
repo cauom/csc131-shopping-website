@@ -14,7 +14,7 @@ export default function Login() {
         throw new Error("sdfssgsfdhhfd")
     }
 
-    const {setName, setUserID} = context;
+    const {setName} = context;
     const navigate = useNavigate();
     
     return (
@@ -28,13 +28,13 @@ export default function Login() {
                     
                     const email = (document.getElementById("email") as HTMLInputElement)?.value
                     const password = (document.getElementById("password") as HTMLInputElement)?.value
+
                     axios.post("https://csc131-shopping-website-production.up.railway.app/login", {email, password})
                     .then(response => {
                         console.log(response.data.isVerified)
                         if (response.data.isVerified === true) {
                             navigate('/');
                             setName(response.data.first_name)
-                            setUserID(response.data.user_id)
                         } else {
                             alert("error")
                         }
