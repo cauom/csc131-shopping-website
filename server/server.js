@@ -140,10 +140,40 @@ async function updateQuantity(cartItemID, changeInQuantity) {
     await db.query("UPDATE product SET stock = ? WHERE product_id = ?", [stock - changeInQuantity, productID]);
 }
 
+// Gets a user's id and first name by their email after logging in
 async function select(email){
-    const [result] = await db.query(`SELECT first_name FROM user WHERE email = ?`, email);
+    const [result] = await db.query(`SELECT user_id, first_name FROM user WHERE email = ?`, email);
     return result;
 }
+
+async function getOrders(userID) {
+    const [orderRows] = await db.query (`SELECT o.order_id, o.order_date, o.total_price, oi.order_item_id, oi.quantity, oi.total_price AS price_checkout, p.name AS product_name FROM user_order o JOIN order_item oi ON oi.order_id = o.order_id JOIN product p ON p.product_id = oi.product_id WHERE o.user_id = ? ORDER BY o.order_date DESC`, [userID]);
+    return orderRows;
+}
+
+
+
+// Routes
+
+// gets /orders/user's id and should return x user's order
+app.get('/orders/:userID', async (req, res) => {
+    const orderRows = await getOrders(req.params.userID)
+    const orders = []; // Grouped results of orders we get
+    for (const row of orderRows) {
+        // is order in our list?
+        let order = orders.find((o) => o.orderId == row.order_id);
+
+        // if no then add it in the empty array
+        if (!order) {
+            order = { orderId: row.order_id, orderDate: row.order_date, totalPrice: Number(row.total_price), items: []};
+            orders.push(order);
+        }
+        // adds the row's item to the order
+        order.items.push({orderItemId: row.order_item_id, productName: row.product_name, quantity: row.quantity, priceCheckout: Number(row.price_checkout)});
+
+    }
+    res.json(orders);
+})
 
 app.get('/', (req, res) => {
     select("joe@gmail.com").then(data => {
@@ -163,8 +193,9 @@ app.post('/login', async (req, res) => {
 
     const result = await select(email)
     const first_name = result[0]?.first_name
+    const user_id = result[0]?.user_id
 
-    res.json({isVerified: true, first_name: first_name})
+    res.json({isVerified: true, first_name: first_name, user_id: user_id})
 })
 
 app.post('/create', (req, res) => {
