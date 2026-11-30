@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { getCart, removeItem, updateQuantity } from "./cartService";
 import type { CartItem } from "./cartTypes";
+import heroImg from './assets/hero.png';
 
 function Cart() {
     const [cart, setCart] = useState<CartItem[]>([]);
@@ -35,7 +36,9 @@ function Cart() {
                 <>
                     {cart.map((item) =>
                         <div key={item.productId}>
-                            <h2>{item.name}</h2>
+                            <img
+                                src={item.image || heroImg} alt={item.name} style={{ width: "150px", height: "150px", objectFit: "contain" }}
+                            />
                             <p>Price: ${item.price}</p>
                             <p>Stock: {item.stock}</p>
 
@@ -50,7 +53,7 @@ function Cart() {
                             {/* Remove Button */}
                             <button onClick={() => handleRemove(item.productId)}>Remove</button>
 
-                            <hr/>
+                            <hr />
                         </div>
                     )}
 

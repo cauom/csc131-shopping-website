@@ -1,7 +1,7 @@
 
 import { addItem } from './cartService';
 
-function Product(props: {id: string, image: string, name: string, price: number, category?: string | null, stock?: number}){
+function Product(props: { id: string, image: string, name: string, price: number, category?: string | null, stock?: number }) {
 
     // Adds the selected product to the cart
     async function handleAddToCart() {
@@ -9,7 +9,8 @@ function Product(props: {id: string, image: string, name: string, price: number,
             productId: props.id,
             name: props.name,
             price: props.price,
-            stock: props.stock ?? 0
+            stock: props.stock ?? 0,
+            image: props.image
         });
     }
 
@@ -18,8 +19,8 @@ function Product(props: {id: string, image: string, name: string, price: number,
             {/* This is the card template containing the product's image, name, cost, category, and stock amount */}
             <div className='product'>
                 {/* Image Section */}
-                <div style={{display:"flex", justifyContent:"center", padding:"15px"}}>
-                    <img className='image' src={props.image}/>
+                <div style={{ display: "flex", justifyContent: "center", padding: "15px" }}>
+                    <img className='image' src={props.image} />
                 </div>
 
                 {/* Text Section */}

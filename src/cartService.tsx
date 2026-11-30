@@ -17,19 +17,23 @@ export async function getCart(): Promise<CartItem[]> {
 
     const items = await response.json();
 
+
     return items.map((item: {
         product_id: number;
         name: string;
         price: string | number;
         quantity: number;
         stock: number;
+        image_url: string | null;
     }) => ({
         productId: String(item.product_id),
         name: item.name,
         price: Number(item.price),
         quantity: item.quantity,
-        stock: item.stock
+        stock: item.stock,
+        image: item.image_url
     }));
+
 }
 
 
@@ -39,20 +43,31 @@ export async function saveCart(cart: CartItem[]): Promise<void> {
 }
 
 // Add a product to the cart
+
 export async function addItem(product: Omit<CartItem, "quantity">): Promise<CartItem[]> {
-    const cart = await getCart();
 
-    const existing = cart.find((item) => item.productId === product.productId);
+    const response = await fetch(
+        "https://csc131-shopping-website-production.up.railway.app/api/cart",
+        {
+            method: "POST",
+            credentials: "include",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                productID: Number(product.productId),
+                quantity: 1
+            })
+        }
+    );
 
-    if (existing) {
-        existing.quantity = Math.min(existing.quantity + 1, product.stock);
-    } else if (product.stock > 0) {
-        cart.push({ ...product, quantity: 1 });
+    if (!response.ok) {
+        throw new Error("Failed to add product to cart");
     }
 
-    await saveCart(cart);
-    return cart;
+    return await getCart();
 }
+
 
 // Remove a product from the cart
 export async function removeItem(productId: string): Promise<CartItem[]> {
