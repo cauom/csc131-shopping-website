@@ -146,17 +146,25 @@ async function select(email){
 }
 
 app.get('/', (req, res) => {
-    select().then(data => {
+    select("joe@gmail.com").then(data => {
         res.json(data);
     })
 })
 
 app.post('/login', async (req, res) => {
     const {email, password} = req.body;
-    verifyUser(email, password)
-    .then(data => {
-        res.json({isVerified: data, first_name: firstName})
-    })
+
+    const isVerified = await verifyUser(email, password)
+
+    if (!isVerified) {
+        res.status(400).json({isVerified: false, message: "Incorrect email or password"})
+        return
+    }
+
+    const result = await select(email)
+    const first_name = result[0]?.first_name
+
+    res.json({isVerified: true, first_name: first_name})
 })
 
 app.post('/create', (req, res) => {
