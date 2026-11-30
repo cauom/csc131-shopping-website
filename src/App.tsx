@@ -4,7 +4,7 @@ import './App.css'
 import './Product.css'
 import Product from './Product';
 
-// For the db testing
+// For the database testing
 import type { Schema } from "../amplify/data/resource";
 import { generateClient } from "aws-amplify/data";
 
@@ -52,7 +52,7 @@ function App() {
   // Is the processing logic; this keeps the products where any word in the name starts with the search text
   //const shown = products.filter((p) => (p.name.toLowerCase().startsWith(search.toLowerCase()) && (Number(p.price) <= Number(price)) && (p.category == category || category == "")));
   
-  /* 
+  /*
   Process for the filter
 
   searchWords initializes and stores the array of words that is searched in the search bar
@@ -73,12 +73,6 @@ function App() {
   */
   const searchWords = splitWord(search.toLowerCase());
   const shown = products.filter((p) => searchWords.every((typed_word) => splitWord(p.name.toLowerCase()).some((word) => word.startsWith(typed_word))) && (Number(p.price) <= Number(price)) && (p.category == category || category == ""));
-
-  // useEffect(() => {
-  //   fetch("https://csc131-shopping-website-production.up.railway.app/")
-  //   .then(response => response.json())
-  //   .then(data => setTitle(data))
-  // })
 
   return (
     <main>

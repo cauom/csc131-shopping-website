@@ -2,9 +2,19 @@ import "./Login.css"
 import axios from 'axios'
 // import { useState } from "react"
 import { useNavigate } from "react-router-dom"
+import { useContext } from "react";
+import { userContext } from "./Root";
+
 
 export default function Login() {
 
+    const context = useContext(userContext)
+
+    if (!context) {
+        throw new Error("sdfssgsfdhhfd")
+    }
+
+    const {setName} = context;
     const navigate = useNavigate();
     
     return (
@@ -24,6 +34,7 @@ export default function Login() {
                         console.log(response.data.isVerified)
                         if (response.data.isVerified === true) {
                             navigate('/');
+                            setName(response.data.first_name)
                         } else {
                             alert("error")
                         }
