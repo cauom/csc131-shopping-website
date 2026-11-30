@@ -4,15 +4,31 @@ import type { CartItem } from "./cartTypes";
 const CART_KEY = "shopping-cart";
 
 // This function gets the items that are currently stored in the cart
-export async function getCart(): Promise<CartItem[]> {
-    const savedCart = localStorage.getItem(CART_KEY);
 
-    try {
-        return savedCart ? JSON.parse(savedCart) : [];
-    } catch {
-        return [];
+export async function getCart(): Promise<CartItem[]> {
+    const response = await fetch("http://localhost:3000/api/cart");
+
+    if (!response.ok) {
+        throw new Error("Failed to retrieve cart");
     }
+
+    const items = await response.json();
+
+    return items.map((item: {
+        product_id: number;
+        name: string;
+        price: string | number;
+        quantity: number;
+        stock: number;
+    }) => ({
+        productId: String(item.product_id),
+        name: item.name,
+        price: Number(item.price),
+        quantity: item.quantity,
+        stock: item.stock
+    }));
 }
+
 
 // This function saves the cart
 export async function saveCart(cart: CartItem[]): Promise<void> {
@@ -28,7 +44,7 @@ export async function addItem(product: Omit<CartItem, "quantity">): Promise<Cart
     if (existing) {
         existing.quantity = Math.min(existing.quantity + 1, product.stock);
     } else if (product.stock > 0) {
-        cart.push({...product, quantity: 1});
+        cart.push({ ...product, quantity: 1 });
     }
 
     await saveCart(cart);
@@ -37,25 +53,49 @@ export async function addItem(product: Omit<CartItem, "quantity">): Promise<Cart
 
 // Remove a product from the cart
 export async function removeItem(productId: string): Promise<CartItem[]> {
-    const cart = await getCart();
-    const updatedCart = cart.filter((item) => item.productId !== productId);
+    // Send a DELETE request to the backend
+    const response = await fetch(
+        `http://localhost:3000/api/cart/${productId}`,
+        { method: "DELETE" }
+    );
 
-    await saveCart(updatedCart);
-    return updatedCart;
+    if (!response.ok) {
+        throw new Error("Failed to remove product from cart");
+    }
+
+    // Retrieve the updated cart from MySQL
+    return await getCart();
 }
+
 
 // Change the quantity of a product in the cart
-export async function updateQuantity(productId: string, quantity: number): Promise<CartItem[]> {
-    const cart = await getCart();
+export async function updateQuantity(
+    productId: string,
+    quantity: number
+): Promise<CartItem[]> {
 
-    const updatedCart = cart.map((item) => {
-        if (item.productId === productId) {
-            return {...item, quantity: Math.max(0, Math.min(quantity, item.stock))};
+    // If quantity reaches 0, remove the product from the cart
+    if (quantity <= 0) {
+        return await removeItem(productId);
+    }
+
+    // Send the new quantity to our MySQL backend
+    const response = await fetch(
+        `http://localhost:3000/api/cart/${productId}`,
+        {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ quantity })
         }
+    );
 
-        return item;
-    }).filter((item) => item.quantity > 0);
+    if (!response.ok) {
+        throw new Error("Failed to update cart quantity");
+    }
 
-    await saveCart(updatedCart);
-    return updatedCart;
+    // Retrieve the updated cart from MySQL
+    return await getCart();
 }
+
