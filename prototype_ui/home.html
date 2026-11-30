@@ -8,12 +8,13 @@
 
 </head>
 <body>
-     <nav class="site-nav">
-        <ul>
-            <li><a href="home.html">Home</a></li>
-            <li><a href="login.html">Log in</a></li>
-        </ul>
-    </nav>
+    <script>
+        fetch('navbar.html')
+            .then(response => response.text())
+            .then(data => {
+                document.body.insertAdjacentHTML('afterbegin', data);
+            })
+    </script>
     <main class="page-main">
         <section class="page-card">
             <h1>Welcome to the Home Page</h1>
