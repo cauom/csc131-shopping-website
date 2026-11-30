@@ -16,7 +16,8 @@ app.use(cors({
         "http://localhost:5173/create",
         "https://main.d1cn8qvc5511t6.amplifyapp.com",
         "https://main.d1cn8qvc5511t6.amplifyapp.com/login",
-        "https://main.d1cn8qvc5511t6.amplifyapp.com/create"
+        "https://main.d1cn8qvc5511t6.amplifyapp.com/create",
+        "https://main.d1cn8qvc5511t6.amplifyapp.com/cart",
     ]
 }))
 
@@ -62,11 +63,11 @@ const db = sql.createPool({
 })
 
 // This function adds a user's credential into the table "User"
-async function addUser(email, password) {
+async function addUser(firstName, lastName, email, password) {
 
     const hashPassword = bcrypt.hashSync(password, 0)
     try {
-        await db.query(`INSERT INTO users (email, password) VALUES (?, ?)`, [email, hashPassword]);
+        await db.query(`INSERT INTO user (first_name, last_name, email, password) VALUES (?, ?, ?, ?)`, [firstName, lastName, email, hashPassword]);
         return true
     } catch(err) {
         return err
@@ -78,7 +79,7 @@ async function addUser(email, password) {
 async function verifyUser(inputEmail, inputPassword) {
     // The query returns an email and password
     // result variable contains an object with email and password -> [{email: "", password: ""}]
-    const [result] = await db.query(`SELECT email, password FROM users WHERE email = "${inputEmail}"`);
+    const [result] = await db.query(`SELECT email, password FROM user WHERE email = "${inputEmail}"`);
     // Check if email exists or not
     if (result[0] == undefined) {
         return false;
@@ -139,8 +140,8 @@ async function updateQuantity(cartItemID, changeInQuantity) {
     await db.query("UPDATE product SET stock = ? WHERE product_id = ?", [stock - changeInQuantity, productID]);
 }
 
-async function select(){
-    const [result] = await db.query(`SELECT * FROM users`);
+async function select(email){
+    const [result] = await db.query(`SELECT first_name FROM user WHERE email = ?`, email);
     return result;
 }
 
@@ -150,26 +151,21 @@ app.get('/', (req, res) => {
     })
 })
 
-app.post('/login', (req, res) => {
+app.post('/login', async (req, res) => {
     const {email, password} = req.body;
     verifyUser(email, password)
     .then(data => {
-        res.json({isVerified: data})
+        res.json({isVerified: data, first_name: firstName})
     })
 })
 
 app.post('/create', (req, res) => {
-    const {email, password} = req.body;
-    addUser(email, password)
+    const {firstName, lastName, email, password} = req.body;
+    addUser(firstName, lastName, email, password)
     .then(data => {
         res.json(data)
     })
 })
-
-// // Catch-all route for handling 404 errors
-// app.use((req, res, next) => {
-//     res.status(404).sendFile(path.join(__dirname, 'views', '404.html'));
-// });
 
 app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server running at http://localhost:${PORT}/`);
