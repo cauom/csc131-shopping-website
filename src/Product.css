@@ -12,7 +12,8 @@
     padding: 10px;
 }
 
-h2, h3{
+/* only headings inside product cards so other page headings aren't cut */
+.product h2, .product h3{
     white-space: nowrap;
     overflow: hidden;
 
@@ -27,18 +28,19 @@ h2, h3{
     margin: 10px;
 }
 
-button {
+/* only buttons inside product cards so other page buttons keep their respective style */
+.product button {
     padding: 10px;
     cursor: pointer;
     border: 1px solid black;
     border-radius: 30px;
 }
 
-button:hover {
+.product button:hover {
     background-color: silver;
 }
 
-button:active {
+.product button:active {
     transform: translateY(2px);
 }
 
