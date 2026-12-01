@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="checkout.css">
+    <script src="checkout.js" defer></script>
+</head>
+<body>
+    <script>
+        fetch('navbar.html')
+            .then(response => response.text())
+            .then(data => {
+                document.body.insertAdjacentHTML('afterbegin', data);
+            })
+    </script>
+    <main class="page-main">
+        <div class="checkout-layout">
+            <section class="page-card checkout-card">
+                <h1>Checkout</h1>
+                <p>Enter your delivery details to finish your order.</p>
+
+                <p class="checkout-confirmation" id="checkout-confirmation" hidden>
+                    Your demo order is complete. No payment was collected.
+                </p>
+                <form class="checkout-form" id="checkout-form">
+                    <section class="checkout-section">
+                        <h2>Contact information</h2>
+                        <div class="checkout-field">
+                            <label for="email">Email address</label>
+                            <input type="email" id="email" name="email" autocomplete="email" required>
+                        </div>
+                    </section>
+
+                    <section class="checkout-section">
+                        
+                        <h2>Delivery address</h2>
+                        <div class="checkout-fields">
+                            <div class="checkout-field">
+                                <label for="full-name">Full name</label>
+                                <input type="text" id="full-name" name="full-name" autocomplete="name" required>
+                            </div>
+                            <div class="checkout-field">
+                                <label for="address">Street address</label>
+                                <input type="text" id="address" name="address" autocomplete="street-address" required>
+                            </div>
+                            <div class="checkout-field">
+                                <label for="apartment">Apartment, suite, etc. (optional)</label>
+                                <input type="text" id="apartment" name="apartment" autocomplete="address-line2">
+                            </div>
+                            <div class="checkout-field">
+                                <label for="city">City</label>
+                                <input type="text" id="city" name="city" autocomplete="address-level2" required>
+                            </div>
+                            <div class="checkout-field">
+                                <label for="state">State</label>
+                                <input type="text" id="state" name="state" autocomplete="address-level1" required>
+                            </div>
+                            <div class="checkout-field">
+                                <label for="postal-code">ZIP code</label>
+                                <input type="text" id="postal-code" name="postal-code" autocomplete="postal-code" required>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="checkout-section">
+                        <h2>Payment</h2>
+                        <p>This prototype does not collect or process payment details.</p>
+                        <div class="checkout-field">
+                            <label for="payment-method">Payment method</label>
+                            <select id="payment-method" name="payment-method">
+                                <option>Demo card payment 1</option>
+                                <option>Demo card payment 2</option>
+                            </select>
+                        </div>
+                    </section>
+
+                    <button class="place-order-button" type="submit">Place demo order</button>
+                </form>
+                <a class="return-to-cart" href="cart.html">Return to cart</a>
+            </section>
+
+            <aside class="page-card order-card">
+                <h2>Order summary</h2>
+                <ul class="order-items">
+                    <li class="order-item">
+                        <span>PS5 <span class="order-quantity">x 1</span></span>
+                        <span>$699.00</span>
+                    </li>
+                    <li class="order-item">
+                        <span>Fork <span class="order-quantity">x 2</span></span>
+                        <span>$3.98</span>
+                    </li>
+                </ul>
+                <div class="order-totals">
+                    <div class="order-total-row">
+                        <span>Subtotal</span>
+                        <span>$702.98</span>
+                    </div>
+                    <div class="order-total-row">
+                        <span>Shipping</span>
+                        <span>$5.00</span>
+                    </div>
+                    <div class="order-total-row">
+                        <span>Tax (8.75%)</span>
+                        <span>$61.51</span>
+                    </div>
+                    <div class="order-total-row order-grand-total">
+                        <span>Total</span>
+                        <span>$769.49</span>
+                    </div>
+                </div>
+                <a class="edit-cart-link" href="cart.html">Edit cart</a>
+            </aside>
+        </div>
+    </main>
+</body>
+</html>

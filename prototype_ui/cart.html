@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Cart</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="cart.css">
+    <script src="cart.js" defer></script>
+</head>
+<body>
+    <script>
+        fetch('navbar.html')
+            .then(response => response.text())
+            .then(data => {
+                document.body.insertAdjacentHTML('afterbegin', data);
+            })
+    </script>
+    <main class="page-main">
+        <section class="page-card cart-card">
+            <div class="cart-heading">
+                <h1 id="cart-title">Your cart</h1>
+                <span class="cart-count" id="cart-count">3 items</span>
+            </div>
+            <p>Review your items before checking out.</p>
+
+            <p id="empty-cart-message" hidden>Your cart is empty.</p>
+            <ul class="cart-items" id="cart-items">
+                <li class="cart-item" data-name="PS5" data-category="Tech" data-price="699" data-quantity="1" data-stock="5">
+                    <div class="item-details">
+                        <h2>PS5</h2>
+                        <p class="item-category">Tech</p>
+                        <p class="item-unit-price">$699.00 each</p>
+                        <p class="item-stock" data-stock-label>Stock: 5 total; 4 more available</p>
+                    </div>
+                    <div class="item-actions">
+                        <div class="quantity-controls">
+                            <button class="quantity-button" type="button" data-action="decrease">-</button>
+                            <span class="quantity-value">1</span>
+                            <button class="quantity-button" type="button" data-action="increase">+</button>
+                        </div>
+                        <p class="item-line-price">$699.00</p>
+                        <button class="remove-button" type="button" data-action="remove">Remove</button>
+                    </div>
+                </li>
+                <li class="cart-item" data-name="Fork" data-category="Kitchen" data-price="1.99" data-quantity="2" data-stock="200">
+                    <div class="item-details">
+                        <h2>Fork</h2>
+                        <p class="item-category">Kitchen</p>
+                        <p class="item-unit-price">$1.99 each</p>
+                        <p class="item-stock" data-stock-label>Stock: 200 total; 198 more available</p>
+                    </div>
+                    <div class="item-actions">
+                        <div class="quantity-controls">
+                            <button class="quantity-button" type="button" data-action="decrease">-</button>
+                            <span class="quantity-value">2</span>
+                            <button class="quantity-button" type="button" data-action="increase">+</button>
+                        </div>
+                        <p class="item-line-price">$3.98</p>
+                        <button class="remove-button" type="button" data-action="remove">Remove</button>
+                    </div>
+                </li>
+            </ul>
+
+            <div class="cart-summary" id="cart-summary">
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span id="cart-subtotal"></span>
+                </div>
+                <div class="summary-row">
+                    <span>Shipping</span>
+                    <span id="cart-shipping"></span>
+                </div>
+                <div class="summary-row summary-total">
+                    <span>Total</span>
+                    <span id="cart-total"></span>
+                </div>
+                <a class="checkout-link" href="checkout.html">Proceed to checkout</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

@@ -1,0 +1,146 @@
+.profile-layout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 24px;
+    width: 100%;
+    max-width: 1000px;
+}
+
+.profile-card {
+    flex: 1 1 380px;
+    max-width: none;
+}
+
+.profile-overview {
+    display: flex;
+    flex-basis: 100%;
+    align-items: center;
+    gap: 20px;
+}
+
+.profile-avatar {
+    display: flex;
+    flex: 0 0 72px;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background-color: #dbeafe;
+    color: #1d4ed8;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.profile-overview h1 {
+    margin: 0 0 8px;
+    font-size: 28px;
+}
+
+.profile-intro {
+    margin: 0;
+    color: #6b7280;
+}
+
+.profile-card h2 {
+    margin: 0 0 20px;
+    font-size: 20px;
+}
+
+.profile-details {
+    margin: 0;
+}
+
+.profile-detail {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.profile-detail:first-child {
+    padding-top: 0;
+}
+
+.profile-detail:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.profile-detail dt {
+    color: #6b7280;
+}
+
+.profile-detail dd {
+    margin: 0;
+    font-weight: 600;
+    text-align: right;
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.section-heading h2 {
+    margin-bottom: 16px;
+}
+
+.profile-address {
+    color: #374151;
+    font-style: normal;
+    line-height: 1.7;
+}
+
+.order-history p {
+    margin: 0 0 16px;
+    color: #6b7280;
+}
+
+.order-history .section-heading {
+    margin-bottom: 20px;
+}
+
+.order-history .section-heading h2 {
+    margin: 0;
+}
+
+.recent-order-list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.recent-order {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+    border-top: 1px solid #e5e7eb;
+}
+
+.recent-order:first-child {
+    padding-top: 0;
+    border-top: 0;
+}
+
+.order-history .recent-order-date {
+    margin: 4px 0 0;
+    font-size: 14px;
+}
+
+.profile-link {
+    color: #1d4ed8;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.profile-link:hover {
+    text-decoration: underline;
+}

@@ -1,0 +1,157 @@
+.checkout-layout {
+    display: flex;
+    align-items: start;
+    gap: 24px;
+    width: 100%;
+    max-width: 1080px;
+}
+
+.checkout-card {
+    flex: 1.5;
+    min-width: 0;
+    max-width: none;
+}
+
+.order-card {
+    flex: 0.8;
+    min-width: 280px;
+    max-width: none;
+}
+
+.checkout-card h1,
+.order-card h2 {
+    margin: 0 0 8px;
+}
+
+.checkout-section {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.checkout-section h2 {
+    margin: 0 0 16px;
+    font-size: 18px;
+}
+
+.checkout-section > p {
+    margin-bottom: 16px;
+}
+
+.checkout-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.checkout-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+/* Ensures that the checkout fields take up half the width of the container, minus the gap. */
+.checkout-fields > .checkout-field {
+    flex: 1 1 calc(50% - 16px);
+    min-width: 0;
+}
+
+.checkout-field label {
+    font-weight: 600;
+}
+/* Styles the input and select elements within the checkout fields. */
+.checkout-field input,
+.checkout-field select {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font: inherit;
+}
+/* Changes the border color and adds an outline when the input or select is focused. */
+.checkout-field input:focus,
+.checkout-field select:focus {
+    border-color: #2563eb;
+    outline: 2px solid rgba(37, 99, 235, 0.2);
+}
+
+.place-order-button {
+    width: 100%;
+    margin-top: 24px;
+    padding: 12px;
+    border: 0;
+    border-radius: 6px;
+    background-color: #2563eb;
+    color: #ffffff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.place-order-button:hover {
+    background-color: #1d4ed8;
+}
+
+.return-to-cart,
+.edit-cart-link {
+    display: inline-block;
+    margin-top: 20px;
+    color: #1d4ed8;
+    text-decoration: none;
+}
+
+.return-to-cart:hover,
+.edit-cart-link:hover {
+    text-decoration: underline;
+}
+/* Hides the checkout form and confirmation message when they have the "hidden" attribute. */
+.checkout-form[hidden],
+.checkout-confirmation[hidden] {
+    display: none;
+}
+
+.checkout-confirmation {
+    margin: 24px 0 0;
+    padding: 16px;
+    border-radius: 6px;
+    background-color: #ecfdf5;
+    color: #166534;
+}
+
+.order-card {
+    position: sticky;
+    top: 24px;
+}
+
+.order-items {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 24px 0;
+    padding: 0 0 20px;
+    border-bottom: 1px solid #e5e7eb;
+    list-style: none;
+}
+
+.order-item,
+.order-total-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.order-quantity {
+    color: #6b7280;
+}
+
+.order-totals {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.order-grand-total {
+    padding-top: 14px;
+    border-top: 1px solid #e5e7eb;
+    font-weight: 700;
+}

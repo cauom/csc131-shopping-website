@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="orders.css">
+</head>
+<body>
+    <script>
+        fetch('navbar.html')
+            .then(response => response.text())
+            .then(data => {
+                document.body.insertAdjacentHTML('afterbegin', data);
+            })
+    </script>
+    <main class="page-main">
+        <div class="orders-layout">
+            <div class="orders-heading">
+                <div>
+                    <h1>My orders</h1>
+                    <p>Review your previous purchases.</p>
+                </div>
+                <a class="orders-link" href="profile.html">Back to profile</a>
+            </div>
+
+            <div class="orders-list">
+                <article class="page-card order-card">
+                    <div class="order-card-heading">
+                        <h2>Order #1042</h2>
+                        <span class="order-date">November 18, 2026</span>
+                    </div>
+                    <ul class="order-items">
+                        <li class="order-item">
+                            <div>
+                                <strong>PS5</strong>
+                                <span class="order-item-detail">Product #1 · Quantity: 1 · $699.00 each</span>
+                            </div>
+                            <span>$699.00</span>
+                        </li>
+                        <li class="order-item">
+                            <div>
+                                <strong>Fork</strong>
+                                <span class="order-item-detail">Product #2 · Quantity: 2 · $1.99 each</span>
+                            </div>
+                            <span>$3.98</span>
+                        </li>
+                    </ul>
+                    <div class="order-totals">
+                        <div class="order-total-row">
+                            <span>Subtotal</span>
+                            <span>$702.98</span>
+                        </div>
+                        <div class="order-total-row">
+                            <span>Shipping</span>
+                            <span>$5.00</span>
+                        </div>
+                        <div class="order-total-row">
+                            <span>Tax (8.75%)</span>
+                            <span>$61.51</span>
+                        </div>
+                        <div class="order-total order-grand-total">
+                            <span>Total</span>
+                            <strong>$769.49</strong>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="page-card order-card">
+                    <div class="order-card-heading">
+                        <h2>Order #1038</h2>
+                        <span class="order-date">November 10, 2026</span>
+                    </div>
+                    <ul class="order-items">
+                        <li class="order-item">
+                            <div>
+                                <strong>Wireless Mouse</strong>
+                                <span class="order-item-detail">Product #3 · Quantity: 1 · $35.00 each</span>
+                            </div>
+                            <span>$35.00</span>
+                        </li>
+                        <li class="order-item">
+                            <div>
+                                <strong>Keyboard</strong>
+                                <span class="order-item-detail">Product #4 · Quantity: 1 · $27.50 each</span>
+                            </div>
+                            <span>$27.50</span>
+                        </li>
+                    </ul>
+                    <div class="order-totals">
+                        <div class="order-total-row">
+                            <span>Subtotal</span>
+                            <span>$62.50</span>
+                        </div>
+                        <div class="order-total-row">
+                            <span>Shipping</span>
+                            <span>$0.00</span>
+                        </div>
+                        <div class="order-total-row">
+                            <span>Tax (8.75%)</span>
+                            <span>$5.47</span>
+                        </div>
+                        <div class="order-total order-grand-total">
+                            <span>Total</span>
+                            <strong>$67.97</strong>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
