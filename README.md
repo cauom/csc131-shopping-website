@@ -52,6 +52,8 @@ User opens order history -> Frontend sends a request to Express -> Backend check
   - Navbar.tsx and Navbar.css: files for the navigation bar and its design
   - Root.tsx and context.ts: files used for shared user information in React
   - Checkout.tsx and checkout.css: files for the checkout page UI
+  - Profile.tsx and profile.css: files for the Profile page UI and logic
+  - profileService.ts, profileTypes.ts: gives us processing logic and the structure for the Profile.tsx
   - index.css: empty file filled with comments.
   - main.tsx: This file is for importing all the necessary TypeScript and CSS files to deploy the UI
  
