@@ -13,8 +13,6 @@ const schema = a.schema({
     })
     .authorization((allow) => [allow.publicApiKey()]),
 
-  // CAUOM EDITS / WORK
-
   // Start of Product model
   Product: a
     .model({
@@ -23,10 +21,10 @@ const schema = a.schema({
       category: a.string(),
       price: a.float().required(), // Every product must have a price thus .required() 
       stock: a.integer().required(), // Every product must have a stock thus .required() | Also stock CANNOT be a decimal
+      image_url: a.string(), // path or URL to product image
     })
     .authorization((allow) => [allow.publicApiKey()]),
     
-    // CAUOM EDITS / WORK
 });
 
 export type Schema = ClientSchema<typeof schema>;

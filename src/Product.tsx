@@ -1,13 +1,26 @@
 
+import { addItem } from './cartService';
 
-function Product(props: {image: string, name: string, price: number, category?: string | null, stock?: number}){
+function Product(props: { id: string, image: string, name: string, price: number, category?: string | null, stock?: number }) {
+
+    // Adds the selected product to the cart
+    async function handleAddToCart() {
+        await addItem({
+            productId: props.id,
+            name: props.name,
+            price: props.price,
+            stock: props.stock ?? 0,
+            image: props.image
+        });
+    }
+
     return (
         <>
             {/* This is the card template containing the product's image, name, cost, category, and stock amount */}
             <div className='product'>
                 {/* Image Section */}
-                <div style={{display:"flex", justifyContent:"center", padding:"15px"}}>
-                    <img className='image' src={props.image}/>
+                <div style={{ display: "flex", justifyContent: "center", padding: "15px" }}>
+                    <img className='image' src={props.image} />
                 </div>
 
                 {/* Text Section */}
@@ -20,13 +33,10 @@ function Product(props: {image: string, name: string, price: number, category?: 
 
                 {/* Add-to-Cart Button */}
                 <div id="Button">
-                    <button> + Add to Cart</button>
+                    <button onClick={handleAddToCart} disabled={(props.stock ?? 0) <= 0}> + Add to Cart</button>
                 </div>
-                
-            </div>
 
-            
-        
+            </div>
         </>
     )
 }
