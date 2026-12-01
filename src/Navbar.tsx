@@ -5,6 +5,7 @@ import Login from './Login.tsx'
 import Create from './Create.tsx'
 import Cart from './Cart.tsx'
 import Orders from './viewOrders.tsx'
+import Profile from "./Profile.tsx";
 import './Navbar.css'
 import { useContext } from "react";
 import { userContext } from "./Root.tsx";
@@ -74,7 +75,7 @@ export default function Navbar() {
                     <Route path="/create" element={<Create />} />
                     <Route path="/cart" element={<Cart />} />
                     <Route path="/orders" element={<Orders />} />
-                    <Route path="/profile" element={""} />
+                    <Route path="/profile" element={<Profile />} />
                 </Routes>
 
             </BrowserRouter>
