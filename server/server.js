@@ -192,6 +192,106 @@ async function getProducts() {
 
 // Routes
 
+
+// turns logged in user's cart into an order
+app.post('/api/checkout', requireAuth, async (req, res) => {
+    // now uses session id
+    const userID = req.session.userID; // user identified from active session
+    const { street, city, state, postalCode } = req.body || {}; // if no quantity was given, default of 1
+
+    // cehck every address field is required
+    if (!street || !city || !state || !postalCode) {
+        return res.status(400).json({ error: 'Please fill in your full delivery address.' });
+    }
+
+    const connection = await db.getConnection(); // connects to db for this transaction
+
+    try {
+        await connection.beginTransaction();
+
+        // 1. Check that the product exists and get its stock
+        const [carts] = await connection.query(
+            'SELECT cart_id FROM cart WHERE user_id = ?',
+            [userID]
+        );
+
+        if (carts.length === 0) { // stops if cart doesn't exist
+            await connection.rollback();
+            return res.status(404).json({ error: 'Your cart is empty' });
+        }
+
+        // 2. get the items with current price and stock and FOR UPDATE locks the rows until this process is finished 
+        const cartID = carts[0].cart_id;
+        const [items] = await connection.query(
+            'SELECT ci.product_id, ci.quantity, p.name, p.price, p.stock FROM cart_item ci JOIN product p ON p.product_id = ci.product_id WHERE ci.cart_id = ? FOR UPDATE',
+            [cartID]
+        );
+
+        if (items.length === 0) { // stops if product doesn't exist
+            await connection.rollback();
+            return res.status(404).json({ error: 'Your cart is empty' });
+        }
+
+        // 3. check stock and add up to the subtotal
+        let subtotal = 0;
+        for (let i = 0; i < items.length; i++) {
+            const item = items[i];
+            if (item.quantity > item.stock) { // stops if product doesn't have enough stock
+                await connection.rollback();
+                return res.status(404).json({ error: `Not enough stock for ${item.name}` });
+            }
+            subtotal += Number(item.price) * item.quantity;
+        }
+
+        const shipping = 5;
+        const tax = Math.round(subtotal * 0.0875 * 100) / 100; // rounds to cents
+        const total_price = Math.round((subtotal + shipping + tax) * 100) / 100; // rounds to cents
+
+        // 4. create the order and todaydate is today's date
+        const todaydate = new Date().toISOString().slice(0, 10); // should look like 2026-12-01
+        const [orderResult] = await connection.query(
+            'INSERT INTO user_order (user_id, order_date, total_price) VALUES (?, ?, ?)', [userID, todaydate, total_price]
+        );
+        const orderID = orderResult.insertId; // the order_id the db picked out
+
+        // 5. copy each item into order and lower the stock
+
+        for (let i = 0; i < items.length; i++) {
+            const item = items[i];
+            await connection.query(
+                'INSERT INTO order_item (order_id, product_id, quantity, total_price) VALUES (?, ?, ?, ?)',
+                [orderID, item.product_id, item.quantity, item.price] // price at checkout
+            );
+            await connection.query(
+                'UPDATE product SET stock = stock - ? WHERE product_id = ?',
+                [item.quantity, item.product_id]
+            );
+        }
+
+        //7. empty the cart
+        await connection.query('DELETE FROM cart_item WHERE cart_id = ?', [cartID]);
+
+        //8. save the address as the user's default delivery address; can be removed later if need be
+        await connection.query(
+            'UPDATE user SET street = ?, city = ?, state = ?, postal_code = ? WHERE user_id = ?',
+            [street, city, state, postalCode, userID]
+        );
+
+        // everything worked so make it a permanent update
+        await connection.commit();
+        res.json({ message: 'Order placed', orderID: orderID, total_price: total_price});
+    } catch (err) {
+        await connection.rollback(); // undo everything from checkout if catches error
+        console.error("Checkout error:", err);
+        res.status(500).json({ error: "Checkout failed" });
+    } finally {
+        connection.release(); // give the connection back
+    }
+
+});
+
+
+
 // gets /products and returns all the products as a JSON
 app.get('/products', async (req, res) => {
     try {
