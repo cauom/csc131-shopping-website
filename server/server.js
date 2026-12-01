@@ -152,18 +152,45 @@ async function select(email) {
 // Gets a user's id and first name by their email after logging in
 // The existing select() function above is kept for the current root route.
 
+// takes care of getting orders in the sql db
 async function getOrders(userID) {
-    const [orderRows] = await db.query(`SELECT o.order_id, o.order_date, o.total_price, oi.order_item_id, oi.quantity, oi.total_price AS price_checkout, p.name AS product_name FROM user_order o JOIN order_item oi ON oi.order_id = o.order_id JOIN product p ON p.product_id = oi.product_id WHERE o.user_id = ? ORDER BY o.order_date DESC`, [userID]);
+    const [orderRows] = await db.query(`SELECT o.order_id, o.order_date, o.total_price, oi.order_item_id, oi.quantity, oi.total_price AS price_checkout, p.name AS product_name FROM user_order o JOIN order_item oi ON oi.order_id = o.order_id JOIN product p ON p.product_id = oi.product_id WHERE o.user_id = ? ORDER BY o.order_date DESC, o.order_id DESC`, [userID]);
     return orderRows;
 }
+
+// takes care of getting products in the sql db
 
 async function getProducts() {
     const [productRows] = await db.query('SELECT product_id, name, price, stock, category, image_url FROM product');
     return productRows;
 }
 
+// gets the logged in user's account info by their user id (but never the password)
+async function getProfile(userID) {
+    const [profileRows] = await db.query('SELECT first_name, last_name, email, phone_number, street, city, state, postal_code FROM user WHERE user_id = ?', [userID]);
+    return profileRows;
+}
+
 // Routes
 
+
+// gets /profile for the logged-in user and returns that user's account info
+// requireAuth ensures user has an active session. The user ID is given from the session rather than the frontend
+app.get('/profile', requireAuth, async (req, res) => {
+    try {
+        const profileRows = await getProfile(req.session.userID)
+
+        // stops if the user doesn't exist
+        if (profileRows.length == 0) {
+            return res.status(404).json({ error: 'User not found' });
+        }
+
+        res.json(profileRows[0]); // only one user so send the object instead of the array
+    } catch (err) {
+        console.error('Error getting profile:', err);
+        res.status(500).json({ error: 'Failed to retrieve profile' });
+    }
+})
 
 // turns logged in user's cart into an order
 app.post('/api/checkout', requireAuth, async (req, res) => {
