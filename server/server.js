@@ -277,7 +277,7 @@ app.post('/create', (req, res) => {
     const { firstName, lastName, email, password } = req.body;
     addUser(firstName, lastName, email, password) // addUser handles the SQL insert and password hash
         .then(data => {
-            res.json(data) // return a boolean value to the UI page (true or false)
+            res.status(200).json(data) // return a boolean value to the UI page (true or false)
         })
 })
 
