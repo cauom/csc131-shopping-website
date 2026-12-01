@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { getCart, removeItem, updateQuantity } from "./cartService";
 import type { CartItem } from "./cartTypes";
 import heroImg from './assets/hero.png';
+import '../prototype_ui/cart.css'
 
 function Cart() {
 
@@ -39,38 +40,51 @@ function Cart() {
 
     return (
         <>
+            <div style={{display:"flex", justifyContent:"center", fontFamily:"Arial, Helvetica, sans-serif"}}>
             <h1>Shopping Cart</h1>
+            </div>
 
-            {cart.length === 0 ? (
-                <p>Your cart is empty.</p>
-            ) : (
-                <>
-                    {cart.map((item) =>
-                        <div key={item.productId}>
-                            <img
-                                src={item.image || heroImg} alt={item.name} style={{ width: "150px", height: "150px", objectFit: "contain" }}
-                            />
-                            <p>Price: ${item.price}</p>
-                            <p>Stock: {item.stock}</p>
+            <main className="page-main">
+                {/* This section displays all the cart items if the amount in the cart is greater than zero otherwise,
+                it will return an empty body */}
+                {cart.length === 0 ? (
+                    <p>Your cart is empty.</p>
+                ) : (
+                    <>
+                    <section className="page-card cart-card">
+                        {cart.map((item) =>
+                            <div className="cart-item" key={item.productId}>
+                                <img
+                                    src={item.image || heroImg} alt={item.name} style={{ width: "150px", height: "150px", objectFit: "contain" }}
+                                />
+                                <div className="item-details">
+                                    <p>Name: {item.name}</p>
+                                    <p>Price: ${item.price}</p>
+                                    <p>Stock: {item.stock}</p>
+                                </div>
+                                {/* Quantity Controls */}
+                                <div className="item-actions">
+                                    <div className="quantity-controls">
+                                        <button className="quantity-button" onClick={() => handleQuantity(item.productId, item.quantity - 1)}>-</button>
+                                        <span> Quantity: {item.quantity} </span>
+                                        <button className="quantity-button" onClick={() => handleQuantity(item.productId, item.quantity + 1)} disabled={item.quantity >= item.stock}>+</button>
+                                    </div>
+                                    {/* Subtotal */}
+                                    <p>Subtotal: ${(item.price * item.quantity).toFixed(2)}</p>
 
-                            {/* Quantity Controls */}
-                            <button onClick={() => handleQuantity(item.productId, item.quantity - 1)}>-</button>
-                            <span> Quantity: {item.quantity} </span>
-                            <button onClick={() => handleQuantity(item.productId, item.quantity + 1)} disabled={item.quantity >= item.stock}>+</button>
+                                    {/* Remove Button */}
+                                    <button className="remove-button" onClick={() => handleRemove(item.productId)}>Remove</button>
 
-                            {/* Subtotal */}
-                            <p>Subtotal: ${(item.price * item.quantity).toFixed(2)}</p>
+                                    <hr />
+                                </div>
+                            </div>
+                        )}
 
-                            {/* Remove Button */}
-                            <button onClick={() => handleRemove(item.productId)}>Remove</button>
-
-                            <hr />
-                        </div>
-                    )}
-
-                    <h2>Total: ${total.toFixed(2)}</h2>
-                </>
-            )}
+                        <h2>Total: ${total.toFixed(2)}</h2>
+                        </section>
+                    </>
+                )}
+            </main>
         </>
     )
 }

@@ -53,11 +53,12 @@ export default function Navbar() {
                             <>
                                 <Link to="/profile"><li>{name}</li></Link>
                                 <Link to="/orders"><li>Orders</li></Link>
-                                <li>
+                                <Link to="/cart"><li>Cart</li></Link>
+                                <Link to="/login">
                                     <button type="button" onClick={handleLogout}>
                                         Logout
                                     </button>
-                                </li>
+                                </Link>
                             </>
                             :
                             <>
@@ -65,7 +66,6 @@ export default function Navbar() {
                                 <Link to="/create"><li>Create</li></Link>
                             </>
                         }
-                        <Link to="/cart"><li>Cart</li></Link>
                     </ul>
                 </nav>
 
