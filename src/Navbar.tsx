@@ -4,7 +4,7 @@ import App from "./App.tsx";
 import Login from './Login.tsx'
 import Create from './Create.tsx'
 import Cart from './Cart.tsx'
-import Orders from './Orders.tsx'
+import Orders from './viewOrders.tsx'
 import './Navbar.css'
 import { useContext } from "react";
 import { userContext } from "./Root.tsx";
