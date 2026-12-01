@@ -4,6 +4,7 @@ import { getCart, removeItem, updateQuantity } from "./cartService";
 import type { CartItem } from "./cartTypes";
 import heroImg from './assets/hero.png';
 import '../prototype_ui/cart.css'
+import { Link } from "react-router-dom";
 
 function Cart() {
 
@@ -81,6 +82,7 @@ function Cart() {
                         )}
 
                         <h2>Total: ${total.toFixed(2)}</h2>
+                        <Link className="checkout-link" to="/checkout">Proceed to checkout</Link>
                         </section>
                     </>
                 )}
