@@ -36,6 +36,7 @@ User opens order history -> Frontend sends a request to Express -> Backend check
 ```
 
 ## Presentation Tier
+- **public/images/**: this folder contains the images of the product displayed
 - **src**: stores the files for running the frontend features
   - App.css: this CSS file contains code for visual design in App.tsx 
   - App.tsx: this TypeScript file is for developing the main page of the website
