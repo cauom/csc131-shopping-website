@@ -21,27 +21,6 @@ app.use(cors({
 
 app.use(express.json())
 
-// Variables containing the values of the fields
-const userID = 1;
-const firstName = "Bob";
-const lastName = "Bush";
-const email = "bob@gmail.com";
-// Use bcrypt.hashSynch(enteredPassword, saltRounds) to create a hash password
-const password = bcrypt.hashSync("yolo", 0);
-const phoneNumber = "530-123-7543";
-const street = "1234 Oakland";
-const city = "Sacramento";
-const state = "CA";
-const postalCode = 92387;
-
-// This is a variable containing an array of the values corresponding to the fields
-const values = [userID, firstName, lastName, email, password, phoneNumber, street, city, state, postalCode];
-const account = ["toasty@gmail.com", password]
-// database information
-const host = "localhost";
-const databaseUser = "root";
-const databasePassword = "Fryingpan7#yolo";
-const databaseName = "shop";
 
 // these 2 are going to be used for session authentication
 const session = require('express-session');
@@ -50,13 +29,6 @@ const MySQLStore = require('express-mysql-session')(session);
 
 // Create connection to a local database
 // createPool() allows the code to run multiple connections simultaneously
-// const db = sql.createPool({
-//     host: host,
-//     user: databaseUser,
-//     password: databasePassword,
-//     database: databaseName
-// });
-
 const db = sql.createPool({
     host: "database-1.cpmyaqi484tz.us-east-2.rds.amazonaws.com",
     user: "admin",
@@ -234,6 +206,7 @@ app.get('/orders', requireAuth, async (req, res) => {
 
 // GET /
 // Older route used to test retrieving a user's first name.
+// test route, not used for main application
 app.get('/', (req, res) => {
     select("joe@gmail.com").then(data => {
         res.json(data);
@@ -304,7 +277,7 @@ app.post('/create', (req, res) => {
     const { firstName, lastName, email, password } = req.body;
     addUser(firstName, lastName, email, password) // addUser handles the SQL insert and password hash
         .then(data => {
-            res.json(data)
+            res.json(data) // return a boolean value to the UI page (true or false)
         })
 })
 
