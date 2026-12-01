@@ -44,11 +44,13 @@ User opens order history -> Frontend sends a request to Express -> Backend check
   - Cart.tsx: this TypeScript file displays the shopping cart and lets users change quantities or remove products
   - cartService.tsx: this file sends API requests to the Node.js server to retrieve and update the shopping cart
   - cartTypes.tsx: this file defines the information stored for each cart item in the frontend
-  - Orders.tsx: Displays the logged-in user's order history and purchased products.
+  - orderService.tsx, viewOrders.tsx, and orders.css: Displays the logged-in user's order history and purchased products.
+  - orderTypes.tsx: this file features the type interface of order (Order and OrderItem)
   - Login.tsx and Login.css: files for the login page and its design
   - Create.tsx: this file is used for creating user accounts
   - Navbar.tsx and Navbar.css: files for the navigation bar and its design
   - Root.tsx and context.ts: files used for shared user information in React
+  - Checkout.tsx and checkout.css: files for the checkout page UI
   - index.css: empty file filled with comments.
   - main.tsx: This file is for importing all the necessary TypeScript and CSS files to deploy the UI
  
@@ -60,7 +62,10 @@ User opens order history -> Frontend sends a request to Express -> Backend check
 
 ## Data Tier
 Our project uses MySQL hosted on Amazon RDS to store user accounts, product information, shopping carts, and orders.
-
+- **database**: stores .sql files containing queries that define the table schema
+  - query.sql: this file contains prototype query codes 
+  - shop.sql: this file contains the query codes that create the our main database
+    
 Some of the main database tables include:
 - user: Stores user account information.
 - product: Stores product information, prices, and available stock.
