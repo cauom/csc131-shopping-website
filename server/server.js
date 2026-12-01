@@ -9,7 +9,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 
-
+// this is what allows our React frontend to make requests to the backend
 app.use(cors({
     origin: [
         "http://localhost:5173",
@@ -42,8 +42,10 @@ const host = "localhost";
 const databaseUser = "root";
 const databasePassword = "Fryingpan7#yolo";
 const databaseName = "shop";
+
 // these 2 are going to be used for session authentication
 const session = require('express-session');
+// login sessions will be stored in MySQL
 const MySQLStore = require('express-mysql-session')(session);
 
 // Create connection to a local database
@@ -72,7 +74,11 @@ const sessionStore = new MySQLStore({
     createDatabaseTable: true
 }, db);
 
-// this configures session management
+// this configures session management by estting up login sessions and cookies
+
+/* When someone logs in, the server creates a session containing their user ID. the browser
+receives said cookie and sends it back with later requests
+*/
 app.use(session({
     name: "shop.sid",
     secret: "csc131-local-testing-session-secret-change-before-deploy",
@@ -81,9 +87,9 @@ app.use(session({
     saveUninitialized: false,
     cookie: {
         httpOnly: true,
-        secure: true,
-        sameSite: "none",
-        maxAge: 1000 * 60 * 60 * 24
+        secure: true, // https connections only
+        sameSite: "none", // allows cookie to be used frontend (Amplify) and backend (railway)
+        maxAge: 1000 * 60 * 60 * 24 // cookie lasts 24 hrs
     }
 }));
 
@@ -123,7 +129,7 @@ async function verifyUser(inputEmail, inputPassword) {
     }
 }
 
-// This function returns a table with the given name in a JSON format
+// This function returns a table with the given name in a JSON format (mostly used for testing)
 async function retrieve(tableName) {
     const [result] = await db.query(`SELECT * FROM ${tableName}`);
     console.log(result);
@@ -132,10 +138,10 @@ async function retrieve(tableName) {
 // This function updates the quantity of a product in the cart and in stock
 async function updateQuantity(cartItemID, changeInQuantity) {
 
-    // query returns a product_id and its quantity filtered by a given cart item ID
+    // this query will return a product_id and its quantity filtered by a given cart item ID
     const [cartItemResult] = await db.query(`SELECT product_id, quantity FROM cart_item WHERE cart_item_id = ${cartItemID}`);
 
-    // Stores values
+    // Stores values from the query
     const productID = cartItemResult[0].product_id;
     const quantityInCart = cartItemResult[0].quantity;
     // New quantity in cart is equals to the sum of current quantity in cart and change in quantity (can be negative if removed)
@@ -198,6 +204,9 @@ app.get('/products', async (req, res) => {
 })
 
 // gets /orders for the logged-in user and should return that user's orders
+/* requireAuth ensures user has an active session. The user ID is given from the session rather
+than the frontend
+*/
 app.get('/orders', requireAuth, async (req, res) => {
     try {
         const orderRows = await getOrders(req.session.userID)
@@ -222,6 +231,9 @@ app.get('/orders', requireAuth, async (req, res) => {
     }
 })
 
+
+// GET /
+// Older route used to test retrieving a user's first name.
 app.get('/', (req, res) => {
     select("joe@gmail.com").then(data => {
         res.json(data);
@@ -229,6 +241,11 @@ app.get('/', (req, res) => {
 })
 
 
+// this handles logging users into their accounts
+/* front sends email and pwd, credentials are checked against table in MySQL.
+If correct, a session is created with ID stored in it, and browser receives session cookie
+that it can send back with later requests
+*/
 app.post('/login', async (req, res) => {
     const { email, password } = req.body;
 
@@ -251,27 +268,23 @@ app.post('/login', async (req, res) => {
 
         const user = result[0];
 
-        // Create a new session after successful authentication
+        // Create a new session after successful login
         req.session.regenerate((err) => {
             if (err) {
                 console.error("Session error:", err);
-                return res.status(500).json({
-                    error: "Failed to create session"
-                });
+                return res.status(500).json({ error: "Failed to create session" });
             }
 
             // Store the authenticated user ID in the session
             req.session.userID = user.user_id;
 
-            req.session.save((err) => {
+            req.session.save((err) => { // ensures session is saved before responding
                 if (err) {
                     console.error("Session save error:", err);
-                    return res.status(500).json({
-                        error: "Failed to save session"
-                    });
+                    return res.status(500).json({ error: "Failed to save session" });
                 }
 
-                res.json({
+                res.json({ // tells frontend login was successful
                     isVerified: true,
                     first_name: user.first_name,
                     user_id: user.user_id
@@ -281,16 +294,15 @@ app.post('/login', async (req, res) => {
 
     } catch (err) {
         console.error("Login error:", err);
-        res.status(500).json({
-            error: "Login failed"
-        });
+        res.status(500).json({ error: "Login failed" });
     }
 });
 
 
+// this creates a new user account using the information that has been provided
 app.post('/create', (req, res) => {
     const { firstName, lastName, email, password } = req.body;
-    addUser(firstName, lastName, email, password)
+    addUser(firstName, lastName, email, password) // addUser handles the SQL insert and password hash
         .then(data => {
             res.json(data)
         })
@@ -298,29 +310,35 @@ app.post('/create', (req, res) => {
 
 
 // this function wil check whether the user has an authenticated session before allowing any access.
+/* users should only be able to access their own cart and order history
+therefore, required routes will use this function to make sure that the session is valid
+*/
 function requireAuth(req, res, next) {
     if (!req.session?.userID) {
-        return res.status(401).json({
-            error: "Not authenticated"
-        });
+        return res.status(401).json({ error: "Not authenticated" });
     }
 
     next();
 }
 
 
+// below are SHOPPING CART ROUTES
+
+// this returns all items in the logged in user's cart
+/* frontend calls, user id is obtained from session, which is used to obtain the product informations 
+*/
 app.get('/api/cart', requireAuth, async (req, res) => {
     // now uses session id
-    const userID = req.session.userID;
+    const userID = req.session.userID; // user id comes from the login session
 
     try {
-        // Find the cart belonging to this user
+        // finds the cart belonging to this user
         const [carts] = await db.query(
             'SELECT cart_id FROM cart WHERE user_id = ?',
             [userID]
         );
 
-        // User does not have a cart yet
+        // covers the case where no cart exists
         if (carts.length === 0) {
             return res.json([]);
         }
@@ -343,6 +361,7 @@ app.get('/api/cart', requireAuth, async (req, res) => {
             [cartID]
         );
 
+        // send the user's cart items back to the frontend
         res.json(items);
 
     } catch (err) {
@@ -352,20 +371,19 @@ app.get('/api/cart', requireAuth, async (req, res) => {
 });
 
 
+// this adds a product to the user's shopping cart
 app.post('/api/cart', requireAuth, async (req, res) => {
     // now uses session id
-    const userID = req.session.userID;
-    const { productID, quantity = 1 } = req.body || {};
+    const userID = req.session.userID; // user identified from active session
+    const { productID, quantity = 1 } = req.body || {}; // if no quantity was given, default of 1
 
     // Check that the supplied values are valid integers
     if (!Number.isSafeInteger(productID) || productID <= 0 ||
         !Number.isSafeInteger(quantity) || quantity <= 0) {
-        return res.status(400).json({
-            error: 'Invalid product ID or quantity'
-        });
+        return res.status(400).json({ error: 'Invalid product ID or quantity' });
     }
 
-    const connection = await db.getConnection();
+    const connection = await db.getConnection(); // connects to db for this transaction
 
     try {
         await connection.beginTransaction();
@@ -376,22 +394,20 @@ app.post('/api/cart', requireAuth, async (req, res) => {
             [productID]
         );
 
-        if (products.length === 0) {
+        if (products.length === 0) { // stops if product doesn't exist
             await connection.rollback();
-            return res.status(404).json({
-                error: 'Product not found'
-            });
+            return res.status(404).json({ error: 'Product not found' });
         }
 
         // 2. Find or create a cart for this user
-        await connection.query(
+        await connection.query( // also creates a cart in case user doesn't have one
             `INSERT INTO cart (user_id)
              VALUES (?)
              ON DUPLICATE KEY UPDATE cart_id = cart_id`,
             [userID]
         );
 
-        const [carts] = await connection.query(
+        const [carts] = await connection.query( // cart id is obtained
             'SELECT cart_id FROM cart WHERE user_id = ?',
             [userID]
         );
@@ -406,18 +422,16 @@ app.post('/api/cart', requireAuth, async (req, res) => {
             [cartID, productID]
         );
 
-        const currentQuantity = items.length > 0
+        const currentQuantity = items.length > 0 // if the product is already in the cart, get its quantity. otherwise start at zero.
             ? items[0].quantity
             : 0;
 
-        const newQuantity = currentQuantity + quantity;
+        const newQuantity = currentQuantity + quantity; // add the requested amount to the existing quantity.
 
         // 4. Make sure the cart quantity does not exceed stock
         if (newQuantity > products[0].stock) {
             await connection.rollback();
-            return res.status(400).json({
-                error: 'Not enough stock available'
-            });
+            return res.status(400).json({ error: 'Not enough stock available' });
         }
 
         // 5. Add the product or update its existing quantity
@@ -446,28 +460,25 @@ app.post('/api/cart', requireAuth, async (req, res) => {
     } catch (err) {
         await connection.rollback();
         console.error('Error adding to cart:', err);
-        res.status(500).json({
-            error: 'Failed to add product to cart'
-        });
+        res.status(500).json({ error: 'Failed to add product to cart' });
     } finally {
-        connection.release();
+        connection.release(); // gives the connection back
     }
 });
 
 
+// this changes the quantity of the product in the user's cart
 app.patch('/api/cart/:productID', requireAuth, async (req, res) => {
     // now uses session id
     const userID = req.session.userID;
 
-    const productID = Number(req.params.productID);
+    const productID = Number(req.params.productID); // need the parameters to be numbers so converted
     const { quantity } = req.body || {};
 
-    // Validate product ID and requested quantity
+    // validate product id and requested quantity
     if (!Number.isSafeInteger(productID) || productID <= 0 ||
         !Number.isSafeInteger(quantity) || quantity <= 0) {
-        return res.status(400).json({
-            error: 'Invalid product ID or quantity'
-        });
+        return res.status(400).json({ error: 'Invalid product ID or quantity' });
     }
 
     try {
@@ -478,9 +489,7 @@ app.patch('/api/cart/:productID', requireAuth, async (req, res) => {
         );
 
         if (carts.length === 0) {
-            return res.status(404).json({
-                error: 'Cart not found'
-            });
+            return res.status(404).json({ error: 'Cart not found' });
         }
 
         const cartID = carts[0].cart_id;
@@ -492,15 +501,11 @@ app.patch('/api/cart/:productID', requireAuth, async (req, res) => {
         );
 
         if (products.length === 0) {
-            return res.status(404).json({
-                error: 'Product not found'
-            });
+            return res.status(404).json({ error: 'Product not found' });
         }
 
         if (quantity > products[0].stock) {
-            return res.status(400).json({
-                error: 'Not enough stock available'
-            });
+            return res.status(400).json({ error: 'Not enough stock available' });
         }
 
         // Update the quantity of an item already in the cart
@@ -511,10 +516,8 @@ app.patch('/api/cart/:productID', requireAuth, async (req, res) => {
             [quantity, cartID, productID]
         );
 
-        if (result.affectedRows === 0) {
-            return res.status(404).json({
-                error: 'Product is not in the cart'
-            });
+        if (result.affectedRows === 0) { // ff nothing was updated, the product wasn't in the cart.
+            return res.status(404).json({ error: 'Product is not in the cart' });
         }
 
         res.json({
@@ -525,49 +528,43 @@ app.patch('/api/cart/:productID', requireAuth, async (req, res) => {
 
     } catch (err) {
         console.error('Error updating cart:', err);
-        res.status(500).json({
-            error: 'Failed to update cart'
-        });
+        res.status(500).json({ error: 'Failed to update cart' });
     }
 });
 
+// this removes the product from the cart
+/* the user's cart is looked up using their session and the matching row is deleted from cart_item table
+*/
 app.delete('/api/cart/:productID', requireAuth, async (req, res) => {
     // now uses session id
     const userID = req.session.userID;
-    const productID = Number(req.params.productID);
+    const productID = Number(req.params.productID); // product id is provided in the url
 
-    if (!Number.isSafeInteger(productID) || productID <= 0) {
-        return res.status(400).json({
-            error: 'Invalid product ID'
-        });
+    if (!Number.isSafeInteger(productID) || productID <= 0) { // checks valid prod id was supplied
+        return res.status(400).json({ error: 'Invalid product ID' });
     }
 
     try {
-        // Find the user's cart
+        // find the user's cart
         const [carts] = await db.query(
             'SELECT cart_id FROM cart WHERE user_id = ?',
             [userID]
         );
 
         if (carts.length === 0) {
-            return res.status(404).json({
-                error: 'Cart not found'
-            });
+            return res.status(404).json({ error: 'Cart not found' });
         }
 
         const cartID = carts[0].cart_id;
 
-        // Remove the product from the cart
-        const [result] = await db.query(
+        const [result] = await db.query( // remove the matching cart item from the database.
             `DELETE FROM cart_item
              WHERE cart_id = ? AND product_id = ?`,
             [cartID, productID]
         );
 
-        if (result.affectedRows === 0) {
-            return res.status(404).json({
-                error: 'Product is not in the cart'
-            });
+        if (result.affectedRows === 0) { // if no row was deleted, the item wasn't in the cart.
+            return res.status(404).json({ error: 'Product is not in the cart' });
         }
 
         res.json({
@@ -577,22 +574,22 @@ app.delete('/api/cart/:productID', requireAuth, async (req, res) => {
 
     } catch (err) {
         console.error('Error removing product:', err);
-        res.status(500).json({
-            error: 'Failed to remove product'
-        });
+        res.status(500).json({ error: 'Failed to remove product' });
     }
 });
 
+
 // endpoint for logging out
 app.post('/logout', (req, res) => {
+    // destroys the session by removing the session information from the session store
+    // server should no longer be able to recognize the user as logged in
     req.session.destroy((err) => {
         if (err) {
             console.error("Logout error:", err);
-            return res.status(500).json({
-                error: "Failed to log out"
-            });
+            return res.status(500).json({ error: "Failed to log out" });
         }
 
+        // the browser's session cookie is also cleared
         res.clearCookie("shop.sid", {
             httpOnly: true,
             secure: true,
@@ -600,18 +597,16 @@ app.post('/logout', (req, res) => {
             path: "/"
         });
 
-        res.json({
-            message: "Logged out successfully"
-        });
+        res.json({ message: "Logged out successfully" });
     });
 });
 
-
+// this lets the frontend check whether a user is still logged in
+/* if the session contains a user id, it is returned to confirm active session, otherwise nope
+*/
 app.get('/api/session', (req, res) => {
     if (!req.session.userID) {
-        return res.status(401).json({
-            message: "Not logged in"
-        });
+        return res.status(401).json({ message: "Not logged in" });
     }
 
     res.json({
