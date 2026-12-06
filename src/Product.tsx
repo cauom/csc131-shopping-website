@@ -33,6 +33,7 @@ function Product(props: { id: string, image: string, name: string, price: number
 
                 {/* Add-to-Cart Button */}
                 <div id="Button">
+                    {/* Disable "Add-to-Cart" button if stock is 0 */}
                     <button onClick={handleAddToCart} disabled={(props.stock ?? 0) <= 0}> + Add to Cart</button>
                 </div>
 
